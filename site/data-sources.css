@@ -1,4 +1,5 @@
-.topnav .data-sources-open {
+.topnav .data-sources-open,
+.data-usage-footer .data-sources-open {
   margin-left: auto;
   align-self: center;
   padding: 6px 10px;
@@ -11,6 +12,9 @@
   cursor: pointer;
 }
 .topnav .data-sources-open:hover { border-color: var(--accent, #1f6feb); }
+.data-usage-footer { padding: 20px 16px; text-align: center; }
+.data-usage-footer .data-sources-open { margin-left: 0; }
+.data-usage-footer .data-sources-open:hover { border-color: var(--accent, #1f6feb); }
 .data-sources-dialog {
   position: fixed;
   width: min(560px, calc(100vw - 64px));
