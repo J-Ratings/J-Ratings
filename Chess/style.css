@@ -2,7 +2,7 @@
 /* Keep dark flag edges visible against the page background. */
 .flag-icon,
 .profile-metadata img {
-  outline: 1px solid #fff;
+  outline: 2px solid #fff;
   outline-offset: 0;
 }
 
@@ -329,19 +329,27 @@ button {
   line-height: 1.4;
   color: #ccc;
 }
+.source-group-title { margin: 16px 0 6px; font-weight: 600; }
+.source-group-title:first-child { margin-top: 0; }
+.source-list { list-style: none; margin: 0; padding: 0; }
+.source-list li + li { margin-top: 6px; }
+#data-sources-content { text-align: left; }
 
-.data-sources-access { padding: 0 16px 12px; text-align: right; }
 #data-sources-open {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
+  margin-left: auto;
+  align-self: center;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
   font: inherit;
-  font-size: 16px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-size: 1rem;
   cursor: pointer;
 }
+#data-sources-open:hover { border-color: var(--accent); }
+.topnav #data-sources-open + .pool-switch { margin-left: 0; }
+@media(max-width:600px) { #data-sources-open { margin-left: 0; } }
 #data-sources-dialog {
   position: fixed;
   width: min(560px, calc(100vw - 64px));
@@ -386,5 +394,5 @@ button {
 .pool-switch { margin-left:auto; display:flex; gap:8px; align-items:center; font-size:1rem; }
 .pool-switch select { padding:6px 10px; color:var(--text); background:var(--card); border:1px solid var(--border); border-radius:6px; }
 .profile-metadata { display:block; font-size:0.95rem; font-weight:400; color:var(--muted); margin-top:8px; }
-.profile-metadata img { width:28px; height:20px; object-fit:contain; vertical-align:middle; margin-right:7px; }
+.profile-metadata img { width:28px; height:auto; object-fit:contain; vertical-align:middle; margin-right:7px; }
 @media(max-width:600px) { .pool-switch { margin-left:0; } .topnav { flex-wrap:wrap; } }

@@ -17,7 +17,7 @@
 
     .flag-icon{
       width:39.93px;
-      height:29.04px;
+      height:auto;
       display:block;
       margin:0 auto;
       object-fit:contain;
@@ -140,7 +140,7 @@
 
   .flag-icon{
     width:54px;
-    height:40px;
+    height:auto;
   }
 }
 
@@ -437,6 +437,7 @@ body,
       <a href="index.html" class="active-tab">Home</a>
       <a href="../compare/">Compare</a>
       <a href="../peak/">Peak</a>
+      <button id="data-sources-open" type="button" aria-haspopup="dialog" aria-controls="data-sources-dialog">Data sources</button>
     </nav>
   </div>
 </header>
@@ -466,10 +467,6 @@ body,
       </select>
 
       <button id="compare-btn" class="club-btn" type="button">Compare</button>
-    </div>
-
-    <div class="data-sources-access">
-      <button id="data-sources-open" type="button" aria-haspopup="dialog" aria-controls="data-sources-dialog">Data sources</button>
     </div>
 
     <div id="compare-wrap" style="display:none; padding:16px">
@@ -522,7 +519,22 @@ body,
     </div>
 
     <div class="go-meta-summary" style="padding:0 16px 20px; text-align:center;">
-      <div class="go-source-summary">Game data: <a href="https://ajedrezdata.com/" target="_blank" rel="noopener">Ajedrez Data</a> and <a href="https://www.pgnmentor.com/files.html" target="_blank" rel="noopener">PGN Mentor</a> (historical games), and <a href="https://database.lichess.org/#broadcasts" target="_blank" rel="noopener">Lichess broadcasts</a> (from 2020). Player metadata: <a href="https://ratings.fide.com/" target="_blank" rel="noopener">FIDE</a>, <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> and <a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>.</div></div><div id="compare-modal">
+      <div class="go-source-summary">
+        <p class="source-group-title">Game data</p>
+        <ul class="source-list">
+          <li><a href="https://ajedrezdata.com/" target="_blank" rel="noopener">Ajedrez Data</a> — games before 2020.</li>
+          <li><a href="https://www.pgnmentor.com/files.html" target="_blank" rel="noopener">PGN Mentor</a> — fills gaps in historical game coverage.</li>
+          <li><a href="https://database.lichess.org/#broadcasts" target="_blank" rel="noopener">Lichess broadcasts</a> — games from 2020 onwards.</li>
+        </ul>
+        <p class="source-group-title">Player metadata</p>
+        <ul class="source-list">
+          <li><a href="https://ratings.fide.com/" target="_blank" rel="noopener">FIDE</a></li>
+          <li><a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a></li>
+          <li><a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a></li>
+        </ul>
+      </div>
+    </div>
+    <div id="compare-modal">
       <div>
         <div class="compare-modal-header">
           <div class="compare-modal-title-row">
