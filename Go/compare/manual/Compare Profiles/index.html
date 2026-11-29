@@ -15,7 +15,7 @@
 
   <link rel="stylesheet" href="../../../style.css">
   <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-  <script src="../../../../jratings-graph.js"></script>
+  <script src="../../../../jratings-graph.js?v=rating-periods-3"></script>
 
   <style>
     .compare-profiles{
@@ -2366,6 +2366,7 @@ body,
 
   async function init(){
     compareChart = JRGraph.createChart({
+        aggregateSeries: JRGraph.ratingPeriods,
       chartId:'chart',
       aggId:'agg',
       controlsEl:document.querySelector('.jr-chart-controls'),

@@ -10,9 +10,7 @@ fixture <- tempfile("chess_rebuild_fixture_");dir.create(fixture)
 fixture <- normalizePath(fixture,winslash="/",mustWork=TRUE)
 base <- file.path(fixture,"Chess/pipeline_data");work<-file.path(base,"rebuilds/full_two_pass_v1")
 for(d in c("source","cache","Elo","rebuilds/full_two_pass_v1")) dir.create(file.path(base,d),recursive=TRUE,showWarnings=FALSE)
-code <- c("scripts/chess/legacy/Chess Ratings - Calculation.R","scripts/chess/broadcast_dates.R",
-          "scripts/chess/performance_helpers.R","scripts/chess/two_pass_helpers.R","scripts/chess/run_two_pass_rebuild.R","scripts/chess/identity_helpers.R","scripts/chess/rating_policy.R",
-          "scripts/chess/source_cleanup.R","scripts/chess/09_audit_flagged_pgns.py","scripts/chess/prepare_identity_rebuild.R","scripts/chess/11_verify_remaining_games.py")
+code <- paste0('scripts/chess/',list.files('scripts/chess',pattern='\\.(R|py|cjs)$',recursive=TRUE))
 for(name in code) {dir.create(dirname(file.path(fixture,name)),recursive=TRUE,showWarnings=FALSE);stopifnot(file.copy(name,file.path(fixture,name)))}
 writeLines('cat("Fixture website export completed.\\n")',file.path(fixture,"scripts/chess/02_write_json.R"))
 writeLines("fixture",file.path(base,"source/fixture.pgn"))
@@ -26,13 +24,20 @@ games <- rbindlist(lapply(c("Blitz","Rapid","Classical","Freestyle"),function(ca
 info <- file.info(file.path(base,"source/fixture.pgn"))
 manifest<-data.table(SourceFile="fixture.pgn",path=file.path(base,"source/fixture.pgn"),size=info$size,mtime=format(info$mtime,"%Y-%m-%d %H:%M:%OS6"))
 saveRDS(list(games=games,manifest=manifest,settings=mget(settings,e),run_start_date=as.Date("1840-01-01"),run_end_date=as.Date("2026-12-31")),file.path(work,"prepared_games.rds"),compress=FALSE)
+dir.create(file.path(work,"outputs"))
+for (pool in c("blitz","rapid","classical","freestyle")) {
+ baseline <- copy(sample);baseline[, `:=`(Seq=seq_len(.N),Rw_Before=2500,Rb_Before=2500,Rw_After=2500,Rb_After=2500)]
+ fwrite(baseline,file.path(work,"outputs",paste0("game_history_",pool,".csv")))
+}
 oldwd <- getwd();setwd(fixture)
-receipt <- list(sources=data.frame(file="fixture.pgn",size=info$size,mtime=as.numeric(info$mtime)),code=tools::md5sum(code),
- caches=tools::md5sum(file.path(base,"cache",c("alias_map_cache.csv","broadcast_tc_cache.csv"))),identity_policy=NULL)
+source('scripts/chess/two_pass_helpers.R')
+receipt <- chess_rebuild_fingerprint(base)
 saveRDS(receipt,file.path(work,"preparation_receipt.rds"))
 sys.source("scripts/chess/run_two_pass_rebuild.R",envir=new.env(),keep.source=FALSE)
+work <- file.path(work,'top20_start_window_3y_v1')
 checkpoint<-readRDS(file.path(base,"Elo/checkpoint_latest_chess.rds"))
 stopifnot(checkpoint$method_version=="chess_two_pass_perf50_nn2000_v1",length(checkpoint$categories)==4L,
+ checkpoint$retro_start_settings$max_elapsed_years==3L,
  readRDS(file.path(work,"previous_live_outputs/checkpoint_latest_chess.rds"))$method_version=="old",
  readLines(file.path(base,"Elo/original_extra.txt"))=="preserve this file")
 before<-tools::md5sum(list.files(file.path(base,"Elo"),full.names=TRUE))

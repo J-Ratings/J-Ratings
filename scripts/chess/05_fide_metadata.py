@@ -9,6 +9,7 @@ from collections import defaultdict
 import csv
 from datetime import datetime, timezone
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -19,6 +20,9 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
+_io_spec=importlib.util.spec_from_file_location('chess_metadata_io',Path(__file__).with_name('historical_player_metadata.py'))
+_metadata_io=importlib.util.module_from_spec(_io_spec)
+_io_spec.loader.exec_module(_metadata_io)
 BASE = ROOT / "Chess/pipeline_data"
 REFERENCE = BASE / "reference/fide"
 CACHE = BASE / "cache/fide_ids"
@@ -200,14 +204,12 @@ def enrich_website():
                 player.update({key: row.get(key, "") for key in ("fide_id", "federation", "flag", "gender")})
                 if file.name == "players.json" and row:
                     enriched += 1
-            temporary = file.with_suffix(".json.part")
-            temporary.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-            temporary.replace(file)
+            _metadata_io.write(file,payload)
         meta_path = folder / "meta.json"
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         meta["flag_basis"] = "Latest available FIDE federation; not historical nationality"
         meta["metadata_source"] = "https://ratings.fide.com/download_lists.phtml"
-        meta_path.write_text(json.dumps(meta, separators=(",", ":")), encoding="utf-8")
+        _metadata_io.write(meta_path,meta)
         print(pool, ":", enriched, "verified player metadata records; uncertain fields blank.", flush=True)
 
 

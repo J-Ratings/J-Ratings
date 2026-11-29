@@ -182,10 +182,15 @@ Full two-pass historical rebuild:
   current eligibility/category/name rules. Duplicate report suggestions are NOT merged.
   Prepares and sorts once. Pass 1 starts everyone at 2500 independently in each pool.
   Pass 2 uses performance against pass-1 pre-game opponent ratings, drawn from the
-  first 50 games. Opponents need 50 prior games; at least 25 qualifying results are
+  first 50 games, restricted to dates before the third anniversary of the first
+  recorded game in that pool. Opponents need 50 prior games; at least 25 qualifying results are
   required, otherwise the entry remains 2500. Draws count as 0.5. Estimates use the
   same 0-6000 bounds and all-win/all-loss +/-800 convention as the Go implementation.
   Own game counters determine first-50 eligibility in exact calculation order.
+  Debut dates come from the complete pool, not individual processing chunks.
+  The three-year policy uses a separate start_window_3y_v1 checkpoint directory;
+  validated preparation is reused only when sources, identities, cleanup code,
+  classification caches and import checksums still match.
   Original work/logs/retro-start audits: pipeline_data/rebuilds/full_two_pass_v1/.
   The recovered-identity/cleanup rebuild uses full_two_pass_identities_v2/ instead.
   Numbered checkpoints every 50,000 games per pass/pool allow rerunning the same

@@ -25,6 +25,8 @@ local({
       if (!grepl("^[a-zA-Z0-9_]+$", identity_policy$rebuild_work)) stop("Invalid registry rebuild directory.")
       work <- file.path(base, "rebuilds", identity_policy$rebuild_work)
     }
+    preparation_work <- work
+    work <- file.path(preparation_work, "top20_start_window_3y_v1")
     staged <- file.path(work, "outputs")
     dir.create(staged, recursive = TRUE, showWarnings = FALSE)
     log <- file.path(work, paste0("run_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".log"))
@@ -32,29 +34,44 @@ local({
     on.exit(sink(), add = TRUE)
     cat("Full Chess two-pass rebuild. Log:", log, "\n")
     cat("All source PGNs; existing name/eligibility rules; pass 1 starts at 2500.\n")
-    cat("Pass 2: first 50 games, opponents with 50 prior games, at least 25 qualifying results.\n")
+    cat("Pass 2: original first-50 estimates; three-year check only for original top-20 debuts, downward only.\n")
+    cat("Opponents need 50 prior games; at least 25 qualifying results, otherwise start at 2500.\n")
     cat("Unqualified players retain 2500. Each pool has independent starting estimates.\n")
     cat("NN is fixed at 2000 in both passes and is excluded from performance estimation.\n")
-    fingerprint <- function() chess_rebuild_fingerprint(base, if (is.null(identity_policy)) NULL else policy_path)
-    receipt_path <- file.path(work, "preparation_receipt.rds")
-    prepared_path <- file.path(work, "prepared_games.rds")
+    baseline_paths <- file.path(preparation_work, "outputs", paste0("game_history_", c("blitz", "rapid", "classical", "freestyle"), ".csv"))
+    if (!all(file.exists(baseline_paths))) stop("Frozen original two-pass histories are required; no rating passes were started.")
+    baseline_md5 <- tools::md5sum(baseline_paths)
+    fingerprint <- function() {
+      receipt <- chess_rebuild_fingerprint(base, if (is.null(identity_policy)) NULL else policy_path)
+      receipt
+    }
+    receipt_path <- file.path(preparation_work, "preparation_receipt.rds")
+    prepared_path <- file.path(preparation_work, "prepared_games.rds")
     if (!is.null(identity_policy)) {
-      validation <- jsonlite::fromJSON(file.path(work, "validation/summary.json"))
+      validation <- jsonlite::fromJSON(file.path(preparation_work, "validation/summary.json"))
       if (!validation$status %in% c("PASS", "PASS_WITH_RETAINED_RECORDS") || validation$policy_id != identity_policy$policy_id ||
           !file.exists(prepared_path) || !file.exists(receipt_path)) {
         stop("Identity preparation is not validated. Run prepare_identity_rebuild.R; no rating passes were started.")
       }
     }
     if (file.exists(receipt_path) && file.exists(prepared_path)) {
-      if (!identical(readRDS(receipt_path), fingerprint())) {
+      if (!chess_start_window_preparation_matches(readRDS(receipt_path), fingerprint())) {
         stop("Source files, calculation code or classification/alias caches changed since preparation. Do not resume this rebuild with different inputs.")
       }
       cat("Reusing checkpointed preparation.\n")
     } else {
       cat("Preparing all games once; live rating outputs remain untouched.\n")
-      run_chess_calculation(prepare_only_dir = work)
+      run_chess_calculation(prepare_only_dir = preparation_work)
       chess_save_new_rds(fingerprint(), receipt_path)
     }
+    baseline_receipt <- file.path(work, "baseline_receipt.rds")
+    if (file.exists(baseline_receipt)) {
+      if (!identical(readRDS(baseline_receipt), baseline_md5)) stop("Frozen debut-ranking baseline changed; do not resume these passes.")
+    } else chess_save_new_rds(baseline_md5, baseline_receipt)
+    method_receipt <- file.path(work, "rating_input_receipt.rds")
+    if (file.exists(method_receipt)) {
+      if (!identical(readRDS(method_receipt), fingerprint())) stop("Inputs or code changed since these rating passes started. Do not reuse their checkpoints.")
+    } else chess_save_new_rds(fingerprint(), method_receipt)
     installed <- file.path(work, "installed.rds")
     if (file.exists(installed)) {
       cat("This full rebuild is already installed. Refreshing website export only.\n")
@@ -65,7 +82,7 @@ local({
     expected_policy <- if (is.null(identity_policy)) NULL else list(id = identity_policy$policy_id, checksum = identity_policy$checksum)
     if (!identical(prepared$identity_policy, expected_policy)) stop("Prepared data uses a different identity policy.")
     if (!is.null(identity_policy)) {
-      ledger <- file.path(work, "identity_cleanup.csv")
+      ledger <- file.path(preparation_work, "identity_cleanup.csv")
       if (is.null(prepared$cleanup_policy) || !file.exists(ledger) ||
           !identical(prepared$cleanup_policy$ledger_md5, unname(tools::md5sum(ledger)))) stop("Cleanup exclusion ledger is missing or changed.")
     }
@@ -89,9 +106,21 @@ local({
       started <- proc.time()[["elapsed"]]
       pass1 <- chess_run_pass(g, catg, file.path(work, "pass1", tolower(catg)), engine_env$run_elo_checkpoint_category)
       cat(sprintf("%s PASS 1: %.1fs elapsed in this invocation\n", catg, proc.time()[["elapsed"]] - started))
-      evidence <- rbindlist(lapply(pass1$files, function(path) chess_first_games_evidence(readRDS(path)$history)))
+      first_dates <- chess_first_play_dates(g)
+      evidence <- rbindlist(lapply(pass1$files, function(path) chess_first_games_evidence(readRDS(path)$history, first_dates = first_dates, max_years = NULL)))
       players <- unique(c(g$White, g$Black))
-      starts <- chess_retro_starts(evidence, players)
+      original <- chess_retro_starts(evidence, players)
+      window <- chess_retro_starts(evidence[game_date < chess_start_window_end(first_date)], players)
+      baseline_path <- file.path(preparation_work, "outputs", paste0("game_history_", tolower(catg), ".csv"))
+      if (!file.exists(baseline_path)) stop("Frozen original two-pass history is required for top-20 debut selection: ", baseline_path)
+      top20 <- chess_top20_debuts(fread(baseline_path,
+        select = c("Seq", "Date", "White", "Black", "Rw_Before", "Rb_Before", "Rw_After", "Rb_After")))
+      starts <- chess_targeted_starts(original, window, top20)
+      fwrite(top20, file.path(work, paste0("top20_debut_baseline_", tolower(catg), ".csv")))
+      cat("Top-20 debut safeguard lowered", sum(starts$audit$safeguard_applied), "of", length(players), "starting estimates; no increases.\n")
+      starts$audit[, first_recorded_game := as.Date(unname(first_dates[name]))]
+      starts$audit[, evidence_window_end_exclusive := chess_start_window_end(first_recorded_game)]
+      starts$audit[, max_evidence_years := 3L]
       starts$audit[, category := catg]
       audits[[catg]] <- starts$audit
       fwrite(starts$audit, file.path(work, paste0("retro_starts_", tolower(catg), ".csv")))
@@ -141,11 +170,13 @@ local({
       run_start_date = prepared$run_start_date, run_end_date = prepared$run_end_date,
       settings = prepared$settings, categories = states,
       retro_start_settings = list(first_games = 50L, min_opponent_games = 50L, min_qualifying_results = 25L,
+        max_elapsed_years = 3L, window_end_exclusive = TRUE, start_policy_version = "top20_debut_within3y_downward_v1",
+        target = "original_two_pass_top20_debut_including_ties", downward_only = TRUE,
         fallback = 2500, performance_bounds = c(0, 6000), incremental_new_players = "2500 until next historical rebuild"))
     if (!is.null(expected_policy)) checkpoint$identity_policy <- expected_policy
     if (!is.null(prepared$cleanup_policy)) {
       checkpoint$cleanup_policy <- prepared$cleanup_policy
-      if (!file.copy(file.path(work, "identity_cleanup.csv"), file.path(staged, "identity_cleanup.csv"), overwrite = TRUE)) stop("Could not stage the cleanup ledger.")
+      if (!file.copy(file.path(preparation_work, "identity_cleanup.csv"), file.path(staged, "identity_cleanup.csv"), overwrite = TRUE)) stop("Could not stage the cleanup ledger.")
     }
     if (!is.null(prepared$career_gap_settings)) {
       checkpoint$career_gap_settings <- prepared$career_gap_settings
@@ -155,7 +186,8 @@ local({
     saveRDS(checkpoint, file.path(staged, "checkpoint_latest_chess.rds"))
     fwrite(prepared$manifest, file.path(staged, "processed_source_manifest.csv"))
     fwrite(rbindlist(audits), file.path(staged, "retro_start_ratings.csv"))
-    if (!identical(readRDS(receipt_path), fingerprint())) stop("Inputs changed while rebuilding; live outputs were not installed.")
+    if (!identical(readRDS(method_receipt), fingerprint())) stop("Inputs changed while rebuilding; live outputs were not installed.")
+    if (!identical(baseline_md5, tools::md5sum(baseline_paths))) stop("Frozen debut-ranking baseline changed; outputs were not installed.")
     backup <- file.path(work, "previous_live_outputs")
     chess_install_rebuild(staged, file.path(base, "Elo"), backup)
     chess_save_new_rds(list(installed_at = Sys.time(), updated_to = checkpoint$updated_to), installed)

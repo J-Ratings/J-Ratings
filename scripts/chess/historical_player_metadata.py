@@ -7,6 +7,7 @@ year-start rating, not asserted as their country in every historical year.
 """
 import argparse
 import csv
+import errno
 from collections import defaultdict
 import hashlib
 import importlib.util
@@ -15,6 +16,7 @@ from pathlib import Path
 import re
 import time
 import unicodedata
+import uuid
 from email.utils import parsedate_to_datetime
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, quote, urlsplit
@@ -87,10 +89,35 @@ def read(path):
 
 
 def write(path, payload):
+    write_text(path,json.dumps(payload, ensure_ascii=False, separators=(',', ':')))
+
+
+def write_text(path, text):
+    _atomic_write(path,text,False)
+
+
+def write_bytes(path, data):
+    _atomic_write(path,data,True)
+
+
+def _atomic_write(path, payload, binary):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix+'.part')
-    temporary.write_text(json.dumps(payload, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-    temporary.replace(path)
+    temporary = path.with_name(path.name+'.'+uuid.uuid4().hex+'.part')
+    written=False
+    # Windows readers/indexers can briefly deny atomic replacement. Keep the
+    # previous complete file intact and retry; never fall back to truncation.
+    for attempt in range(6):
+        try:
+            if not written:
+                if binary:temporary.write_bytes(payload)
+                else:temporary.write_text(payload,encoding='utf-8')
+                written=True
+            temporary.replace(path)
+            return
+        except OSError as error:
+            transient=isinstance(error,PermissionError) or error.errno in (errno.EACCES,errno.EBUSY,errno.EINVAL) or getattr(error,'winerror',None) in (5,32,33)
+            if attempt==5 or not transient:raise
+            time.sleep(min(0.2*2**attempt,2))
 
 
 def fetch_json(url, fetch):
@@ -342,7 +369,7 @@ def ensure_flag(country, year, fetch):
             if attribute.lower().startswith('on') or (attribute.split('}')[-1] == 'href' and not parent.attrib[attribute].startswith('#')):
                 del parent.attrib[attribute]
     ET.register_namespace('', 'http://www.w3.org/2000/svg')
-    path.write_bytes(ET.tostring(image, encoding='utf-8', xml_declaration=True))
+    write_bytes(path,ET.tostring(image, encoding='utf-8', xml_declaration=True))
     return code
 
 
@@ -493,7 +520,7 @@ def enrich():
             row.update(flag='gb',country_label='UK',country_display_standard='historical_uk')
     write(path,metadata)
     countries = {row['flag']: row['country_label'] for row in metadata.values() if row.get('flag') and row.get('country_label')}
-    (ROOT/'Chess/historical-countries.js').write_text('/* Generated historical country labels. */\nwindow.ChessHistoricalCountries = '+json.dumps(countries, ensure_ascii=False)+';\n', encoding='utf-8')
+    write_text(ROOT/'Chess/historical-countries.js','/* Generated historical country labels. */\nwindow.ChessHistoricalCountries = '+json.dumps(countries, ensure_ascii=False)+';\n')
     for pool in ('classical', 'rapid', 'blitz', 'freestyle'):
         folder = ROOT/'Chess/data'/pool
         files = [folder/'players.json', folder/'era_starts.json'] + list((folder/'snapshots').glob('*.json'))

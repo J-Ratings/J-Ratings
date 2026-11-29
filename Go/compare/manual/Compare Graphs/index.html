@@ -16,6 +16,7 @@
 
   <link rel="stylesheet" href="../../../style.css">
   <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <script src="../../../../jratings-graph.js?v=rating-periods-3"></script>
 
   <style>
 
@@ -707,8 +708,7 @@ body,
     let ymax = -Infinity;
 
     for (const s of state.loaded) {
-      const filtered = applySinceFilter(s.daily, SINCE_YEAR);
-      const data = aggregate(filtered, mode);
+      const data = applySinceFilter(JRGraph.ratingPeriods(s.daily, mode), SINCE_YEAR);
 
       const xs = data.map(p => p.x);
       const ysAll = data.map(p => p.y);

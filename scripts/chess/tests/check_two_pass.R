@@ -18,10 +18,47 @@ starts <- chess_retro_starts(evidence,c("A","B","C"))
 stopifnot(starts$map[['A']]==3300,starts$map[['B']]==2500,starts$map[['C']]==2500)
 empty <- chess_retro_starts(evidence[0],c("A","B"))
 stopifnot(all(empty$map==2500))
-boundary <- data.table(White="A",Black="B",Gw_Before=c(0,49,50,2),Gb_Before=c(50,50,50,49),
+boundary <- data.table(Date=as.Date("2000-01-01"),White="A",Black="B",Gw_Before=c(0,49,50,2),Gb_Before=c(50,50,50,49),
   Rw_Before=2500,Rb_Before=2600,WhiteScore=.5,BlackScore=.5)
 stopifnot(nrow(chess_first_games_evidence(boundary))==2L)
 cat("PASS: performance solving, draws, perfect scores, fallback and first-50/opponent eligibility.\n")
+
+window <- data.table(Date=as.Date(c('2000-02-29','2003-02-27','2003-02-28','2004-01-01')),
+ White='Young',Black='Established',Gw_Before=0:3,Gb_Before=100:103,
+ Rw_Before=2500,Rb_Before=2700,WhiteScore=1,BlackScore=0)
+debuts <- chess_first_play_dates(window)
+eligible <- chess_first_games_evidence(window,first_dates=debuts)
+stopifnot(nrow(eligible)==2L,all(eligible$game_date<as.Date('2003-02-28')))
+chunked <- rbindlist(lapply(1:4,function(i)chess_first_games_evidence(window[i],first_dates=debuts)))
+stopifnot(identical(eligible,chunked))
+late <- data.table(Date=as.Date(c('1976-07-01',rep('1983-07-01',27))),
+ White='Novikov-like',Black='Established',Gw_Before=0:27,Gb_Before=100:127,
+ Rw_Before=2500,Rb_Before=2700,WhiteScore=1,BlackScore=0)
+start <- chess_retro_starts(chess_first_games_evidence(late),c('Novikov-like'))
+stopifnot(start$audit$qualifying_results==1L,start$map[['Novikov-like']]==2500)
+dense <- copy(late);dense[,Date:=as.Date('1976-07-01')+seq_len(.N)]
+stopifnot(chess_retro_starts(chess_first_games_evidence(dense),'Novikov-like')$map[['Novikov-like']]>2500)
+original <- chess_retro_starts(data.table(name=rep(c('High','Ordinary','Low'),each=25),
+ opponent_rating=rep(c(2800,2600,2300),each=25),score=.5),c('High','Ordinary','Low'))
+restricted <- chess_retro_starts(data.table(name=character(),opponent_rating=numeric(),score=numeric()),c('High','Ordinary','Low'))
+targeted <- chess_targeted_starts(original,restricted,data.table(name=c('High','Low'),debut_rank=c(3L,10L)))
+stopifnot(targeted$map[['High']]==2500,targeted$map[['Ordinary']]==2600,targeted$map[['Low']]==2300,
+ all(targeted$map<=original$map),sum(targeted$audit$safeguard_applied)==1L)
+cat('PASS: safeguard targets high debuts only, preserves ordinary starts and never increases a start.\n')
+
+receipt <- list(sources='same',code=setNames(c('old','unchanged'),c('scripts/chess/two_pass_helpers.R','parser.R')),caches='same')
+current <- receipt;current$code[1]<-'new'
+stopifnot(chess_start_window_preparation_matches(receipt,current))
+current$code[2]<-'changed parser'
+stopifnot(!chess_start_window_preparation_matches(receipt,current))
+current<-receipt;current$sources<-'changed source'
+stopifnot(!chess_start_window_preparation_matches(receipt,current))
+receipt$imports<-data.frame(file=c('z','A'),md5=c('hash-z','hash-a'))
+current<-receipt;current$imports<-current$imports[2:1,]
+stopifnot(chess_start_window_preparation_matches(receipt,current))
+current$imports$md5[1]<-'different contents'
+stopifnot(!chess_start_window_preparation_matches(receipt,current))
+cat('PASS: three-year cutoff, leap-day boundary, global debut across chunks, sparse/dense careers and preparation safeguards.\n')
 
 g <- fread("Chess/pipeline_data/Elo/game_history_classical.csv", nrows=3500L,
   select=c("Date","Event","White","Black","Result","WhiteElo","BlackElo","WhiteScore","BlackScore","GameKey"))

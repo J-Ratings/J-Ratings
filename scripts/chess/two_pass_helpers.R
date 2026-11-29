@@ -22,7 +22,7 @@ chess_rebuild_fingerprint <- function(base, policy_path = NULL) {
   if (!is.null(policy_path) && file.exists(policy_path)) {
     policy <- jsonlite::fromJSON(policy_path)
     if (length(policy$import_inputs)) {
-      names <- sort(policy$import_inputs)
+      names <- sort(policy$import_inputs, method = "radix")
       if (any(!grepl('^imports/pgnmentor/(player_collections/raw/)?[^/\\\\]+\\.pgn$',names)) || any(grepl('..',names,fixed=TRUE))) stop('Invalid import paths in frozen policy.')
       paths <- file.path(base,names)
       if (!all(file.exists(paths))) stop('Frozen historical import files are missing.')
@@ -48,14 +48,55 @@ chess_performance_rating <- function(opponents, scores, fallback = 2500) {
   max(0, min(6000, mean(opponents) + 400 * log10(p / (1 - p))))
 }
 
-chess_first_games_evidence <- function(history, n_games = 50L, min_opp_games = 50L) {
+chess_first_play_dates <- function(games) {
+  h <- data.table::as.data.table(games)
+  if (anyNA(as.Date(h$Date))) stop("Starting-rating evidence requires valid game dates.")
+  first <- data.table::rbindlist(list(
+    h[, .(first_date = min(as.Date(Date))), by = .(name = White)],
+    h[, .(first_date = min(as.Date(Date))), by = .(name = Black)]))
+  first <- first[, .(first_date = min(first_date)), by = name]
+  setNames(first$first_date, first$name)
+}
+
+chess_start_window_end <- function(first_dates, years = 3L) {
+  as.Date(lubridate::add_with_rollback(as.Date(first_dates), lubridate::years(years)))
+}
+
+chess_start_window_preparation_matches <- function(saved, current) {
+  # Only the rating-start method changed. All source preparation/identity code
+  # and inputs must still match before reusing already validated games.
+  method_files <- c("scripts/chess/two_pass_helpers.R", "scripts/chess/run_two_pass_rebuild.R")
+  # Older receipts sorted import filenames using the R session's locale.
+  # Compare the exact file/hash pairs in a locale-independent order.
+  for (which in c('saved','current')) {
+    receipt <- get(which)
+    if (!is.null(receipt$imports)) {
+      if (anyDuplicated(receipt$imports$file)) return(FALSE)
+      receipt$imports <- receipt$imports[order(receipt$imports$file,method='radix'),,drop=FALSE]
+      rownames(receipt$imports) <- NULL
+    }
+    assign(which,receipt)
+  }
+  if (!identical(names(saved$code), names(current$code))) return(FALSE)
+  keep <- !names(current$code) %in% method_files
+  saved$code <- saved$code[keep]; current$code <- current$code[keep]
+  identical(saved, current)
+}
+
+chess_first_games_evidence <- function(history, n_games = 50L, min_opp_games = 50L, first_dates = NULL, max_years = 3L) {
   h <- data.table::as.data.table(history)
-  data.table::rbindlist(list(
+  if (is.null(first_dates)) first_dates <- chess_first_play_dates(h)
+  evidence <- data.table::rbindlist(list(
     h[Gw_Before < n_games & Gb_Before >= min_opp_games & !chess_is_nn(White) & !chess_is_nn(Black),
-      .(name = White, opponent_rating = Rb_Before, score = WhiteScore)],
+      .(name = White, opponent_rating = Rb_Before, score = WhiteScore, game_date = as.Date(Date))],
     h[Gb_Before < n_games & Gw_Before >= min_opp_games & !chess_is_nn(White) & !chess_is_nn(Black),
-      .(name = Black, opponent_rating = Rw_Before, score = BlackScore)]
+      .(name = Black, opponent_rating = Rw_Before, score = BlackScore, game_date = as.Date(Date))]
   ))
+  evidence[, first_date := as.Date(unname(first_dates[name]))]
+  if (anyNA(evidence$first_date)) stop("Missing global debut dates for starting-rating evidence.")
+  if (is.null(max_years)) return(evidence)
+  evidence[, window_end := chess_start_window_end(first_date, max_years)]
+  evidence[game_date >= first_date & game_date < window_end]
 }
 
 chess_retro_starts <- function(evidence, players, min_valid = 25L, fallback = 2500) {
@@ -67,8 +108,59 @@ chess_retro_starts <- function(evidence, players, min_valid = 25L, fallback = 25
   audit <- merge(audit, estimates, by = "name", all.x = TRUE, sort = FALSE)
   audit[is.na(qualifying_results), qualifying_results := 0L]
   audit[is.na(performance_rating), performance_rating := fallback]
-  audit[, start_basis := ifelse(qualifying_results >= min_valid, "first_50_performance", "2500_fallback")]
+  audit[, start_basis := ifelse(qualifying_results >= min_valid, "first_50_within_3_years_performance", "2500_fallback")]
   audit[chess_is_nn(name), `:=`(performance_rating = 2000, start_basis = "fixed_anonymous_2000")]
+  list(map = setNames(audit$performance_rating, audit$name), audit = audit)
+}
+
+# Rank debuts against the frozen original two-pass year-start rankings, using
+# the same listing eligibility and pre-1900 activity rule as the website.
+chess_top20_debuts <- function(history) {
+  h <- data.table::as.data.table(history)
+  h[, Date := as.Date(Date)]
+  sides <- lapply(c("White", "Black"), function(side) {
+    pre <- if (side == "White") "Rw_Before" else "Rb_Before"
+    post <- if (side == "White") "Rw_After" else "Rb_After"
+    z <- h[, .(name = get(side), date = Date, seq = Seq,
+      before = get(pre), after = get(post))]
+    data.table::setorder(z, name, date, seq)
+    list(counts = z[, .(games = .N, debut = min(date), last = max(date)), by = name],
+      years = z[, .(date = date[1], seq = seq[1], elo = before[1],
+        last_date = tail(date, 1), last_seq = tail(seq, 1), last_elo = tail(after, 1)),
+        by = .(name, year = as.integer(format(date, "%Y")))])
+  })
+  counts <- data.table::rbindlist(lapply(sides, `[[`, "counts"))[,
+    .(games = sum(games), debut = min(debut), last = max(last)), by = name]
+  eligible <- counts[games >= chess_listing_minimum(last) & !chess_is_nn(name) & !chess_is_excluded_player(name)]
+  years <- data.table::rbindlist(lapply(sides, `[[`, "years"))[name %in% eligible$name]
+  data.table::setorder(years, name, year, date, seq)
+  starts <- years[, .(elo = round(elo[1])), by = .(name, year)]
+  data.table::setorder(years, name, year, last_date, last_seq)
+  ends <- years[, .(last_date = tail(last_date, 1), last_elo = tail(last_elo, 1)), by = .(name, year)]
+  early <- starts[year < 1900L]
+  if (nrow(early)) for (y in seq.int(min(early$year), 1899L)) {
+    prior <- ends[year < y][, .SD[.N], by = name]
+    as_of <- as.Date(sprintf("%d-01-01", y))
+    prior <- prior[!name %in% starts[year == y, name] &
+      last_date <= as_of & as_of < chess_start_window_end(last_date, 5L)]
+    starts <- data.table::rbindlist(list(starts, prior[, .(name, year = y, elo = round(last_elo))]))
+  }
+  starts[, debut_rank := data.table::frank(-elo, ties.method = "min"), by = year]
+  result <- merge(starts, eligible[, .(name, debut_year = as.integer(format(debut, "%Y")))], by = "name")
+  result[year == debut_year & debut_rank <= 20L, .(name, debut_rank, debut_year, baseline_elo = elo)]
+}
+
+chess_targeted_starts <- function(original, window, top20) {
+  audit <- data.table::copy(original$audit)
+  audit[, original_performance_rating := performance_rating]
+  audit[, window_performance_rating := unname(window$map[name])]
+  audit[, top20_debut := name %in% top20$name]
+  audit[, debut_rank := top20$debut_rank[match(name, top20$name)]]
+  audit[, safeguard_applied := top20_debut & window_performance_rating < performance_rating & !chess_is_nn(name)]
+  audit[safeguard_applied == TRUE, `:=`(performance_rating = window_performance_rating,
+    start_basis = "top20_debut_3_year_downward_safeguard")]
+  audit[!safeguard_applied & qualifying_results >= 25L & !chess_is_nn(name),
+    start_basis := "original_first_50_performance"]
   list(map = setNames(audit$performance_rating, audit$name), audit = audit)
 }
 

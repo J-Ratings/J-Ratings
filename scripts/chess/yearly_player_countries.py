@@ -347,7 +347,7 @@ def apply_evidence(results):
     for report in results.values():
         for fact in report['years'].values():
             if fact.get('flag'):labels[fact['flag']]=fact['country_label']
-    labels_path.write_text('/* Generated historical country labels. */\nwindow.ChessHistoricalCountries = '+json.dumps(labels,ensure_ascii=False)+';\n',encoding='utf-8')
+    h.write_text(labels_path,'/* Generated historical country labels. */\nwindow.ChessHistoricalCountries = '+json.dumps(labels,ensure_ascii=False)+';\n')
     fallbacks={}
     for pool in POOLS:
         folder=h.ROOT/'Chess/data'/pool
@@ -417,7 +417,7 @@ def apply_evidence(results):
                 else:row.pop('country_history_pending',None)
                 changed=True
             if changed:h.write(file,payload)
-    labels_path.write_text('/* Generated historical country labels. */\nwindow.ChessHistoricalCountries = '+json.dumps(labels,ensure_ascii=False)+';\n',encoding='utf-8')
+    h.write_text(labels_path,'/* Generated historical country labels. */\nwindow.ChessHistoricalCountries = '+json.dumps(labels,ensure_ascii=False)+';\n')
     h.write(h.ROOT/'Chess/pipeline_data/reference/yearly_countries/soviet_fallback_report.json',list(fallbacks.values()))
     print(f'Soviet fallback: {len(fallbacks)} player/pool/year combinations; documented dated flags retain priority.',flush=True)
 

@@ -41,6 +41,7 @@ ACTIVE_YEARS_CUTOFF <- 2L
 # -----------------------------
 repo_dir <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 source(file.path(repo_dir, "scripts/chess/rating_policy.R"), local = TRUE, encoding = "UTF-8")
+source(file.path(repo_dir, "scripts/chess/website_io.R"), local = TRUE, encoding = "UTF-8")
 if (!dir.exists(file.path(repo_dir, "Chess", "pipeline_data"))) {
   stop("Run this script from the J-Ratings repository root.")
 }
@@ -102,7 +103,7 @@ safe_read_csv_dt <- function(path) {
 }
 
 write_json_fast <- function(obj, path) {
-  jsonlite::write_json(obj, path, auto_unbox = TRUE, pretty = FALSE)
+  chess_write_json_atomic(obj, path)
 }
 
 count_games_from_history <- function(gh_dt) {

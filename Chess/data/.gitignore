@@ -13,6 +13,7 @@
 /blitz/games/duda-j.json
 /blitz/games/efimenko-zahar.json
 /blitz/games/fridman-d.json
+/blitz/games/georgiev-ki.json
 /blitz/games/giri-a.json
 /blitz/games/gukesh-d-1.json
 /blitz/games/humpy-koneru.json
@@ -64,6 +65,7 @@
 /blitz/history/duda-j.json
 /blitz/history/efimenko-zahar.json
 /blitz/history/fridman-d.json
+/blitz/history/georgiev-ki.json
 /blitz/history/giri-a.json
 /blitz/history/gukesh-d-1.json
 /blitz/history/humpy-koneru.json
@@ -180,6 +182,7 @@
 /classical/games/ben-artzi-ido.json
 /classical/games/benjamin-j.json
 /classical/games/benjamin-martin.json
+/classical/games/benk-pal.json
 /classical/games/berg-e.json
 /classical/games/berg-k.json
 /classical/games/bergsson-snorri.json
@@ -364,10 +367,12 @@
 /classical/games/garcia-martinez-s.json
 /classical/games/garcia-padron-j.json
 /classical/games/garcia-trobat-francisco.json
+/classical/games/gavrikov-v.json
 /classical/games/gazarian-aram.json
 /classical/games/gda-ski-jacek.json
 /classical/games/georges-sacha.json
 /classical/games/georgiadis-n.json
+/classical/games/georgiev-ki.json
 /classical/games/georgiev-kr.json
 /classical/games/gerber-r.json
 /classical/games/gereben-ern.json
@@ -380,6 +385,7 @@
 /classical/games/giterman-shlomo.json
 /classical/games/giulian-philip-m.json
 /classical/games/glavas-dragan.json
+/classical/games/gligori-svetozar.json
 /classical/games/gligoric-svetozar-yug.json
 /classical/games/glimbrant-torbjorn.json
 /classical/games/gochev-mladen.json
@@ -531,6 +537,8 @@
 /classical/games/kallai-gabor-1.json
 /classical/games/kaminski-m.json
 /classical/games/kamishov-mikhail-p.json
+/classical/games/kan-i.json
+/classical/games/kan-ilia-abramovich.json
 /classical/games/kanarek-m.json
 /classical/games/kapu-jeno.json
 /classical/games/karasev-v.json
@@ -601,6 +609,7 @@
 /classical/games/kupreianov-george.json
 /classical/games/kuzmicz-krystian.json
 /classical/games/kuzmin-a.json
+/classical/games/kuzmin-gennadiy.json
 /classical/games/kuznetsov-viktor2.json
 /classical/games/la-rota-fabio.json
 /classical/games/laco-giuseppe.json
@@ -789,6 +798,7 @@
 /classical/games/ott-frank.json
 /classical/games/ousatchi-mark.json
 /classical/games/palacios-de-la-prida-ernesto.json
+/classical/games/panchenko-a.json
 /classical/games/panelo-marcelo.json
 /classical/games/panno-oscar-1.json
 /classical/games/pantaleev-dimitar.json
@@ -924,6 +934,7 @@
 /classical/games/schauwecker-meinrad.json
 /classical/games/schiffer-kai-uwe.json
 /classical/games/schischke-reinhard.json
+/classical/games/schmid-l.json
 /classical/games/schmidt-b.json
 /classical/games/schmidt-georg.json
 /classical/games/schmidt-p.json
@@ -1219,6 +1230,7 @@
 /classical/history/ben-artzi-ido.json
 /classical/history/benjamin-j.json
 /classical/history/benjamin-martin.json
+/classical/history/benk-pal.json
 /classical/history/berg-e.json
 /classical/history/berg-k.json
 /classical/history/bergsson-snorri.json
@@ -1403,10 +1415,12 @@
 /classical/history/garcia-martinez-s.json
 /classical/history/garcia-padron-j.json
 /classical/history/garcia-trobat-francisco.json
+/classical/history/gavrikov-v.json
 /classical/history/gazarian-aram.json
 /classical/history/gda-ski-jacek.json
 /classical/history/georges-sacha.json
 /classical/history/georgiadis-n.json
+/classical/history/georgiev-ki.json
 /classical/history/georgiev-kr.json
 /classical/history/gerber-r.json
 /classical/history/gereben-ern.json
@@ -1419,6 +1433,7 @@
 /classical/history/giterman-shlomo.json
 /classical/history/giulian-philip-m.json
 /classical/history/glavas-dragan.json
+/classical/history/gligori-svetozar.json
 /classical/history/gligoric-svetozar-yug.json
 /classical/history/glimbrant-torbjorn.json
 /classical/history/gochev-mladen.json
@@ -1570,6 +1585,8 @@
 /classical/history/kallai-gabor-1.json
 /classical/history/kaminski-m.json
 /classical/history/kamishov-mikhail-p.json
+/classical/history/kan-i.json
+/classical/history/kan-ilia-abramovich.json
 /classical/history/kanarek-m.json
 /classical/history/kapu-jeno.json
 /classical/history/karasev-v.json
@@ -1640,6 +1657,7 @@
 /classical/history/kupreianov-george.json
 /classical/history/kuzmicz-krystian.json
 /classical/history/kuzmin-a.json
+/classical/history/kuzmin-gennadiy.json
 /classical/history/kuznetsov-viktor2.json
 /classical/history/la-rota-fabio.json
 /classical/history/laco-giuseppe.json
@@ -1828,6 +1846,7 @@
 /classical/history/ott-frank.json
 /classical/history/ousatchi-mark.json
 /classical/history/palacios-de-la-prida-ernesto.json
+/classical/history/panchenko-a.json
 /classical/history/panelo-marcelo.json
 /classical/history/panno-oscar-1.json
 /classical/history/pantaleev-dimitar.json
@@ -1963,6 +1982,7 @@
 /classical/history/schauwecker-meinrad.json
 /classical/history/schiffer-kai-uwe.json
 /classical/history/schischke-reinhard.json
+/classical/history/schmid-l.json
 /classical/history/schmidt-b.json
 /classical/history/schmidt-georg.json
 /classical/history/schmidt-p.json
@@ -2202,9 +2222,9 @@
 /rapid/games/dzhumaev-marat.json
 /rapid/games/fedorov-alex.json
 /rapid/games/fridman-d.json
-/rapid/games/gavrikov-viktor.json
 /rapid/games/gdanski-jacek.json
 /rapid/games/gelashvili-tamaz.json
+/rapid/games/georgiev-ki.json
 /rapid/games/giri-a.json
 /rapid/games/gumularz-szymon.json
 /rapid/games/hoang-thanh-trang.json
@@ -2277,9 +2297,9 @@
 /rapid/history/dzhumaev-marat.json
 /rapid/history/fedorov-alex.json
 /rapid/history/fridman-d.json
-/rapid/history/gavrikov-viktor.json
 /rapid/history/gdanski-jacek.json
 /rapid/history/gelashvili-tamaz.json
+/rapid/history/georgiev-ki.json
 /rapid/history/giri-a.json
 /rapid/history/gumularz-szymon.json
 /rapid/history/hoang-thanh-trang.json

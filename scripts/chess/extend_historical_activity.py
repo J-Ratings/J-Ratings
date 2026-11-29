@@ -2,9 +2,13 @@
 from bisect import bisect_right
 from datetime import date
 import json
+import importlib.util
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
+_io_spec=importlib.util.spec_from_file_location('chess_activity_io',Path(__file__).with_name('historical_player_metadata.py'))
+_metadata_io=importlib.util.module_from_spec(_io_spec)
+_io_spec.loader.exec_module(_metadata_io)
 
 def recent(last,as_of):
     try:expiry=last.replace(year=last.year+5)
@@ -34,8 +38,7 @@ def carry(year,original,histories,players,start=True):
     return sorted(rows,key=lambda r:(-r.get('elo',r.get('rating',0)),r['name']))
 
 def write(path,value):
-    temp=path.with_suffix('.json.part')
-    temp.write_text(json.dumps(value,ensure_ascii=False,separators=(',',':')),encoding='utf-8');temp.replace(path)
+    _metadata_io.write(path,value)
 
 def main():
     for folder in (ROOT/'Chess/data').iterdir():

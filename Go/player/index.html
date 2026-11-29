@@ -16,7 +16,7 @@
 
   <link rel="stylesheet" href="../style.css">
   <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-  <script src="../../jratings-graph.js"></script>
+  <script src="../../jratings-graph.js?v=rating-periods-3"></script>
   <script src="tournament-links.js?v=1"></script>
 
   <style>
@@ -844,6 +844,7 @@ async function load() {
       renderPlayerStats(RAW);
 
       playerChart = JRGraph.createChart({
+        aggregateSeries: JRGraph.ratingPeriods,
         chartId: 'chart',
         aggId: 'agg',
         controlsEl: document.querySelector('.jr-chart-controls'),

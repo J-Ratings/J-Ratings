@@ -156,7 +156,7 @@ def copy_tree_filtered(src: Path, dst: Path) -> None:
         if item.is_dir():
             target.mkdir(parents=True, exist_ok=True)
         elif item.is_file():
-            if item.suffix.lower() in {".csv", ".parquet", ".rds"}:
+            if item.suffix.lower() in {".csv", ".parquet", ".rds", ".part", ".tmp"}:
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(item, target)

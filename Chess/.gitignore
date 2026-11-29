@@ -3,3 +3,6 @@ pipeline_data/
 # Local recovery manifests and redundant snapshot exports are not website inputs.
 migration/
 data/*/snapshots/
+data/**/*.part
+data/**/*.tmp
+*.part
