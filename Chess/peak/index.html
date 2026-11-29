@@ -689,6 +689,7 @@ async function fetchHistoryFor(id) {
 }
 
 async function buildComparison(players) {
+  await ChessUI.loadRatingAsOf();
   const wrap = document.getElementById('compare-wrap');
   const chart = document.getElementById('compare-chart');
 
@@ -821,6 +822,8 @@ window.addEventListener('DOMContentLoaded', () => {
     aggId: 'compare-agg',
     controlsEl: document.getElementById('compare-wrap'),
     defaultRange: '2020',
+    aggregateSeries: ChessUI.ratingPeriods,
+    connectGaps: false,
     getItems: () => lastCompared
   });
 

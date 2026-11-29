@@ -17,7 +17,7 @@
 # Notes:
 #  - Eligibility is enforced at EXPORT time using game counts computed from
 #    the DEDUPED history (NOT trusting final_ratings_<cat>.csv$games).
-#  - active is TRUE only if last_game >= (updated_to - 2 years).
+#  - active is TRUE only if last_game >= (updated_to - 3 years).
 #  - event is included as an alias of tournament because your JS reads d.event/g.event
 # ============================================================
 
@@ -34,7 +34,7 @@ options(stringsAsFactors = FALSE)
 # Settings
 # -----------------------------
 MIN_GAMES_EXPORT <- 50L
-ACTIVE_YEARS_CUTOFF <- 2L
+ACTIVE_YEARS_CUTOFF <- 3L
 
 # -----------------------------
 # Paths

@@ -678,6 +678,7 @@ body,
   }
 
   async function loadPlayers() {
+    await ChessUI.loadRatingAsOf();
     const res = await fetch(TEAMS_URL, { cache: 'no-cache' });
     if (!res.ok) throw new Error('players.json not found');
     state.players = await res.json();
@@ -745,7 +746,7 @@ body,
             color: SERIES_COLOURS[traceItems.length % SERIES_COLOURS.length]
           },
           hovertemplate: '%{x}<br>%{y:.0f} Elo<extra>' + ChessUI.displayName(s.name) + '</extra>',
-          connectgaps: true
+          connectgaps: false
         }
       });
     }

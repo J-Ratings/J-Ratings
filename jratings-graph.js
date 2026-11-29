@@ -468,7 +468,7 @@
         },
         hovertemplate: item.hovertemplate ||
           '%{x|%d %b %Y}<br>%{y:.0f} Rating<extra>' + (item.name || '') + '</extra>',
-        connectgaps: true
+        connectgaps: options.connectGaps !== false
       };
     }
 

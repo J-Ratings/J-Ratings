@@ -839,6 +839,7 @@ async function load() {
     if (metadata.textContent) document.getElementById('pname').append(metadata);
     document.title = `${profileName} — Chess Rating History & Results | J-Ratings`;
 
+    await ChessUI.loadRatingAsOf();
     const histJson = await histRes.json();
 
     RAW = JRGraph.normalise(
@@ -864,6 +865,7 @@ async function load() {
         defaultRange: 'ALL',
         lineShape: 'linear',
         aggregateSeries: ChessUI.ratingPeriods,
+        connectGaps: false,
         getItems: makePlayerGraphItems
       });
 

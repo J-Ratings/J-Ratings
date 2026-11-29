@@ -18,43 +18,68 @@
     const gender = String(value || '').trim().toLowerCase();
     const label = gender === 'male' ? 'Male' : gender === 'female' ? 'Female' : '';
     if (label) {
-      cell.textContent = gender === 'male' ? '♂' : '♀';
+      cell.textContent = gender === 'male' ? 'â™‚' : 'â™€';
       cell.setAttribute('aria-label', label);
       cell.title = label;
     }
     return cell;
   }
-  // Sample the latest known rating at each period end, carrying it through gaps.
+  let ratingAsOf = null, asOfRequest;
+  function loadRatingAsOf() {
+    if (!asOfRequest) asOfRequest = fetch(new URL(`data/${pool}/meta.json`, root), {cache:'no-cache'})
+      .then(r => {if (!r.ok) throw Error('Rating date unavailable'); return r.json();})
+      .then(meta => {ratingAsOf = String(meta.asof || meta.updated_to).slice(0,10);})
+      .catch(error => {asOfRequest = null; throw error;});
+    return asOfRequest;
+  }
+  function addYears(day, years) {
+    const d = new Date(day + 'T00:00:00Z'), month = d.getUTCMonth();
+    d.setUTCFullYear(d.getUTCFullYear() + years);
+    if (d.getUTCMonth() !== month) d.setUTCDate(0);
+    return d.toISOString().slice(0,10);
+  }
+  function inactivityEnd(day) {
+    if (day >= '1900-01-01') return addYears(day,3);
+    const end = addYears(day,5);
+    return end <= '1900-01-01' ? end : [addYears(day,3),'1900-01-01'].sort().at(-1);
+  }
+  // Display-only carry: histories and game records retain their real dates.
   function ratingPeriods(series, mode) {
     const points = series.filter(p => Number.isFinite(p.y) && !Number.isNaN(Date.parse(p.x)))
-      .slice().sort((a, b) => Date.parse(a.x) - Date.parse(b.x));
+      .map(p => ({...p, x:String(p.x).slice(0,10)})).sort((a,b) => a.x.localeCompare(b.x));
     if (!points.length) return [];
-    const start = new Date(String(points[0].x).slice(0, 10) + 'T00:00:00Z');
-    const end = String(points[points.length - 1].x).slice(0, 10);
+    const last = points.at(-1), expiry = inactivityEnd(last.x);
+    const end = ratingAsOf ? [expiry,ratingAsOf].sort()[0] : last.x;
     function periodEnd(d) {
-      const y = d.getUTCFullYear(), m = d.getUTCMonth();
-      if (mode === 'weekly') d.setUTCDate(d.getUTCDate() + (7 - d.getUTCDay()) % 7);
-      else if (mode === 'monthly') d = new Date(Date.UTC(y, m + 1, 0));
-      else if (mode === 'yearly') d = new Date(Date.UTC(y, 11, 31));
-      else if (mode === 'decade') d = new Date(Date.UTC(Math.floor(y / 10) * 10 + 9, 11, 31));
+      const y=d.getUTCFullYear(), m=d.getUTCMonth();
+      if (mode==='weekly') d.setUTCDate(d.getUTCDate()+(7-d.getUTCDay())%7);
+      else if (mode==='monthly') d=new Date(Date.UTC(y,m+1,0));
+      else if (mode==='quarterly') d=new Date(Date.UTC(y,Math.floor(m/3)*3+3,0));
+      else if (mode==='yearly') d=new Date(Date.UTC(y,11,31));
+      else if (mode==='decade') d=new Date(Date.UTC(Math.floor(y/10)*10+9,11,31));
       return d;
     }
-    const out = [];
-    let cursor = periodEnd(start), index = 0, latest;
+    const out=[{...points[0]}];
+    let cursor=periodEnd(new Date(points[0].x+'T00:00:00Z')), index=0, latest;
     while (true) {
-      const x = cursor.toISOString().slice(0, 10);
-      const sampleDate = x > end ? end : x;
-      while (index < points.length && String(points[index].x).slice(0, 10) <= sampleDate) {
-        latest = points[index++];
-      }
-      if (latest) out.push({...latest, x: sampleDate});
-      if (x >= end) break;
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
-      cursor = periodEnd(cursor);
+      const x=cursor.toISOString().slice(0,10), sample=x>end ? end : x;
+      while(index<points.length && points[index].x<=sample) latest=points[index++];
+      if(latest) out.push({...latest,x:sample,y:sample<inactivityEnd(latest.x) ? latest.y : null});
+      if(x>=end) break;
+      cursor.setUTCDate(cursor.getUTCDate()+1);cursor=periodEnd(cursor);
     }
-    return out;
+    // Exact endpoints prevent monthly/yearly sampling from shortening the
+    // flat tail or drawing a diagonal across a long inactive interval.
+    for(let i=0;i<points.length;i++) {
+      const point=points[i], stop=inactivityEnd(point.x), next=points[i+1];
+      if(stop<=end && (!next || next.x>stop)) {
+        out.push({...point,x:stop},{...point,x:stop,y:null});
+        if(next && next.x<=end) out.push({...next});
+      }
+    }
+    return out.sort((a,b)=>a.x.localeCompare(b.x) || (a.y===null)-(b.y===null));
   }
-  window.ChessUI = {pool, ratingPeriods, displayName: ChessNames.displayName, countryLabel, genderCell,
+  window.ChessUI = {pool, ratingPeriods, loadRatingAsOf, inactivityEnd, displayName: ChessNames.displayName, countryLabel, genderCell,
     flagURL: code => new URL(`../flags/${encodeURIComponent(code)}.svg`, root).href,
     dataURL: path => new URL(`data/${pool}/${path}`, root).href};
   function carryPool(link) {

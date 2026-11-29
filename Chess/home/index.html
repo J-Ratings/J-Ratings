@@ -908,6 +908,7 @@ async function fetchHistoryFor(id) {
 }
 
 async function buildComparison(players) {
+  await ChessUI.loadRatingAsOf();
   const request = ++comparisonRequest;
   const wrap = document.getElementById('compare-wrap');
   const chart = document.getElementById('compare-chart');
@@ -1024,7 +1025,7 @@ async function load() {
       : null;
 
     const cutoffDate = asOfDate
-      ? subtractYears(asOfDate, 2)
+      ? subtractYears(asOfDate, 3)
       : null;
 
     const baseLiveRows = (Array.isArray(playersData) ? playersData : [])
@@ -1088,6 +1089,8 @@ window.addEventListener('DOMContentLoaded', () => {
     aggId: 'compare-agg',
     controlsEl: document.getElementById('compare-wrap'),
     defaultRange: 'ALL',
+    aggregateSeries: ChessUI.ratingPeriods,
+    connectGaps: false,
     getItems: () => lastCompared
   });
 
