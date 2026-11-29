@@ -12,11 +12,21 @@ local({
         as.character(expr[[2]]) %in% c("run_chess_calculation", "chess_failure_sound")) eval(expr)
   }
   execute <- function() {
+    if (.Platform$OS.type=='windows' && !l10n_info()[['UTF-8']]) {
+      previous_ctype <- Sys.getlocale('LC_CTYPE')
+      if (!nzchar(Sys.setlocale('LC_CTYPE','English_United States.utf8'))) stop('A UTF-8 locale is required for accented player names.')
+      on.exit(Sys.setlocale('LC_CTYPE',previous_ctype),add=TRUE)
+    }
     overall_started <- proc.time()[["elapsed"]]
     repo <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
     base <- file.path(repo, "Chess/pipeline_data")
     policy_path <- file.path(base, "reference/identity_resolution/active_policy.json")
     identity_policy <- chess_load_identity_policy(base, policy_path)
+    if (isTRUE(identity_policy$shared_fide_id_merge_rule)) {
+      ids <- as.data.table(identity_policy$identities)
+      collisions <- ids[nzchar(fide_id),.(people=uniqueN(player_id)),by=fide_id][people>1L]
+      if (nrow(collisions)) stop('Shared FIDE IDs must be consolidated first. Run scripts/chess/prepare_shared_fide_rebuild.R.')
+    }
     if (is.null(identity_policy) && file.exists(file.path(base, "reference/identity_resolution/alias_proposals.csv"))) {
       stop("Run scripts/chess/prepare_identity_rebuild.R first. Identity proposals have not passed full-data validation.")
     }
@@ -38,7 +48,12 @@ local({
     cat("Opponents need 50 prior games; at least 25 qualifying results, otherwise start at 2500.\n")
     cat("Unqualified players retain 2500. Each pool has independent starting estimates.\n")
     cat("NN is fixed at 2000 in both passes and is excluded from performance estimation.\n")
-    baseline_paths <- file.path(preparation_work, "outputs", paste0("game_history_", c("blitz", "rapid", "classical", "freestyle"), ".csv"))
+    baseline_work <- preparation_work
+    if (!is.null(identity_policy$start_rank_baseline_work)) {
+      if (!grepl("^[a-zA-Z0-9_]+$",identity_policy$start_rank_baseline_work)) stop("Invalid starting-rank baseline directory.")
+      baseline_work <- file.path(base,"rebuilds",identity_policy$start_rank_baseline_work)
+    }
+    baseline_paths <- file.path(baseline_work, "outputs", paste0("game_history_", c("blitz", "rapid", "classical", "freestyle"), ".csv"))
     if (!all(file.exists(baseline_paths))) stop("Frozen original two-pass histories are required; no rating passes were started.")
     baseline_md5 <- tools::md5sum(baseline_paths)
     fingerprint <- function() {
@@ -111,10 +126,17 @@ local({
       players <- unique(c(g$White, g$Black))
       original <- chess_retro_starts(evidence, players)
       window <- chess_retro_starts(evidence[game_date < chess_start_window_end(first_date)], players)
-      baseline_path <- file.path(preparation_work, "outputs", paste0("game_history_", tolower(catg), ".csv"))
+      baseline_path <- file.path(baseline_work, "outputs", paste0("game_history_", tolower(catg), ".csv"))
       if (!file.exists(baseline_path)) stop("Frozen original two-pass history is required for top-20 debut selection: ", baseline_path)
       top20 <- chess_top20_debuts(fread(baseline_path,
         select = c("Seq", "Date", "White", "Black", "Rw_Before", "Rb_Before", "Rw_After", "Rb_After")))
+      if (!is.null(identity_policy)) {
+        aliases <- setNames(identity_policy$identities$canonical_name,trimws(identity_policy$identities$name))
+        mapped <- unname(aliases[trimws(top20$name)])
+        top20[!is.na(mapped),name:=mapped[!is.na(mapped)]]
+        setorder(top20,debut_rank)
+        top20 <- unique(top20,by='name')
+      }
       starts <- chess_targeted_starts(original, window, top20)
       fwrite(top20, file.path(work, paste0("top20_debut_baseline_", tolower(catg), ".csv")))
       cat("Top-20 debut safeguard lowered", sum(starts$audit$safeguard_applied), "of", length(players), "starting estimates; no increases.\n")

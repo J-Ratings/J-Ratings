@@ -37,7 +37,8 @@ USER_CONFIRMED_GROUPS=[
     ('Kuzmin', ['Kuzmin, Gennadi P','Kuzmin, Gennadiy']),
     ('LotharSchmid', ['Schmid, L','Schmid, Lothar']),
     ('PalBenko', ['Benk?, Pál','Benko, Pal']),
-    ('IlyaKan', ['Kan, I','Kan, Ilya A','Kan, Ilia Abramovich'])
+    ('IlyaKan', ['Kan, I','Kan, Ilya A','Kan, Ilia Abramovich']),
+    ('MarcAndriaMaurizzi', ['Maurizzi, MarcAndria','Maurizzi, Marc`Andria'])
 ]
 
 
@@ -136,6 +137,10 @@ def main():
             group_sources[group]=['User explicitly requested this merge (2026-11-29)',
                 'Ilya / Ilia Abramovich Kan; abbreviated I and Ilya A. Igor Kan and Wai Shui Kan excluded.',
                 'https://en.wikipedia.org/wiki/Ilya_Kan']
+        if label=='MarcAndriaMaurizzi':
+            group_sources[group]=['User reported the duplicate profiles in this chat',
+                'Both installed website profiles have FIDE ID 36083534.',
+                'https://ratings.fide.com/profile/36083534']
         proof={'Panchenko':'13 overlapping original-rating years; median difference 0',
                'Gavrikov':'16 overlapping original-rating years; median difference 0',
                'Gligoric':'15 overlapping original-rating years; median difference 0; maximum 5',

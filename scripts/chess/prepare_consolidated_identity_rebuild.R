@@ -42,6 +42,15 @@ local({
     stopifnot(identical(policy$rebuild_work,target_work))
     current <- chess_rebuild_fingerprint(base,active)
     receipt <- readRDS(file.path(previous,'preparation_receipt.rds'))
+    # Saved receipts may have used an RStudio locale to order import names.
+    canonical_imports <- function(rows) {
+      if (is.null(rows)) return(NULL)
+      rows <- rows[order(rows$file,method='radix'),,drop=FALSE]
+      rownames(rows) <- NULL
+      rows
+    }
+    receipt$imports <- canonical_imports(receipt$imports)
+    current$imports <- canonical_imports(current$imports)
     if (!identical(receipt$sources,current$sources) || !identical(receipt$caches,current$caches) || !identical(receipt$imports,current$imports)) stop('Original sources/caches/imports changed since saved preparation.')
     prepared <- readRDS(file.path(previous,'prepared_games.rds'))
     stopifnot(identical(prepared$identity_policy$id,old_policy$policy_id))
