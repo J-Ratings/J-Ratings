@@ -1,4 +1,11 @@
 /* Global variables & base styles */
+/* Keep dark flag edges visible against the page background. */
+.flag-icon,
+.profile-metadata img {
+  outline: 1px solid #fff;
+  outline-offset: 0;
+}
+
 :root {
   --maxw: 1380px;
   --accent: #1f6feb;
@@ -318,9 +325,56 @@ button {
 }
 
 .go-source-summary {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.4;
   color: #ccc;
+}
+
+.data-sources-access { padding: 0 16px 12px; text-align: right; }
+#data-sources-open {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+#data-sources-dialog {
+  position: fixed;
+  width: min(560px, calc(100vw - 64px));
+  max-height: calc(100dvh - 64px);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 12px 48px #0008;
+}
+#data-sources-dialog::backdrop { background: #000a; }
+#data-sources-title { margin: 0 40px 18px 0; font-size: 24px; }
+#data-sources-content .go-source-summary { font-size: 18px; line-height: 1.6; }
+#data-sources-dialog .data-sources-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 30px;
+  cursor: pointer;
+}
+#data-sources-open:focus-visible,
+#data-sources-dialog .data-sources-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .go-meta-summary .asof {

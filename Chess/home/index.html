@@ -468,6 +468,10 @@ body,
       <button id="compare-btn" class="club-btn" type="button">Compare</button>
     </div>
 
+    <div class="data-sources-access">
+      <button id="data-sources-open" type="button" aria-haspopup="dialog" aria-controls="data-sources-dialog">Data sources</button>
+    </div>
+
     <div id="compare-wrap" style="display:none; padding:16px">
       <div class="jr-chart-controls">
         <div>
@@ -518,7 +522,7 @@ body,
     </div>
 
     <div class="go-meta-summary" style="padding:0 16px 20px; text-align:center;">
-      <div class="go-source-summary">Game data: <a href="https://ajedrezdata.com/" target="_blank" rel="noopener">Ajedrez Data</a> (before 2020) and <a href="https://database.lichess.org/#broadcasts" target="_blank" rel="noopener">Lichess broadcasts</a> (from 2020). Player metadata: <a href="https://ratings.fide.com/" target="_blank" rel="noopener">FIDE</a>, <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, <a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a> and <a href="https://www.olimpbase.org/" target="_blank" rel="noopener">OlimpBase</a>.</div></div><div id="compare-modal">
+      <div class="go-source-summary">Game data: <a href="https://ajedrezdata.com/" target="_blank" rel="noopener">Ajedrez Data</a> and <a href="https://www.pgnmentor.com/files.html" target="_blank" rel="noopener">PGN Mentor</a> (historical games), and <a href="https://database.lichess.org/#broadcasts" target="_blank" rel="noopener">Lichess broadcasts</a> (from 2020). Player metadata: <a href="https://ratings.fide.com/" target="_blank" rel="noopener">FIDE</a>, <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> and <a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>.</div></div><div id="compare-modal">
       <div>
         <div class="compare-modal-header">
           <div class="compare-modal-title-row">
@@ -537,6 +541,26 @@ body,
   </section>
 </main>
 
+<dialog id="data-sources-dialog" aria-labelledby="data-sources-title">
+  <form method="dialog">
+    <button class="data-sources-close" aria-label="Close data sources" autofocus>×</button>
+  </form>
+  <h2 id="data-sources-title">Data sources</h2>
+  <div id="data-sources-content"></div>
+</dialog>
+
+<script>
+(() => {
+  const dialog = document.getElementById('data-sources-dialog');
+  const trigger = document.getElementById('data-sources-open');
+  // Reuse the footer credit so both locations always show the same sources.
+  document.getElementById('data-sources-content').append(
+    document.querySelector('.go-source-summary').cloneNode(true)
+  );
+  trigger.addEventListener('click', () => dialog.showModal());
+  dialog.addEventListener('close', () => trigger.focus());
+})();
+</script>
 
 
 <script>
