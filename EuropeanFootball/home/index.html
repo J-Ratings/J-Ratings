@@ -827,6 +827,8 @@ body,
 }
 /* J-Ratings dark scrollbars: end */
 </style>
+  <link rel="stylesheet" href="../../site/data-sources.css">
+  <script src="../../site/data-sources.js" defer></script>
 </head>
 
 <body>
@@ -843,6 +845,7 @@ body,
       <a href="./" class="active-tab">Home</a>
       <a href="../compare/">Compare</a>
       <a href="../peak/">Peak</a>    
+      <button class="data-sources-open" type="button" aria-haspopup="dialog" aria-controls="data-sources-dialog">Data sources</button>
     </nav>
   </div>
 </header>
@@ -957,29 +960,15 @@ body,
 
   <footer class="site-footer">
     <div>Contact: <a href="mailto:jratingscontact@gmail.com">jratingscontact@gmail.com</a></div>
-
-    <div>
-      Main Data Sources:
-      <a href="https://www.rsssf.com/">RSSSF</a>,
-      <a href="https://github.com/schochastics/football-data">David Schoch’s football-data</a>,
-      <a href="https://github.com/openfootball">OpenFootball</a>, and
-      <a href="https://en.wikipedia.org/">Wikipedia</a>.
-    </div>
-
-    <div>
-      Supplementary Sources:
-      <a href="https://www.transfermarkt.com/">Transfermarkt</a>,
-      <a href="https://www.football-data.co.uk/">Football-Data.co.uk</a>,
-      and official league and federation websites.
-    </div>
-
-    <div>
-      OpenFootball: CC0 1.0 (Public Domain).
-      David Schoch’s football-data: Open Data Commons Attribution License.
-      Results are combined and checked by J-Ratings; Elo ratings are calculated by J-Ratings.
-    </div>
   </footer>
 </main>
+
+<dialog class="data-sources-dialog" id="data-sources-dialog" aria-labelledby="data-sources-title">
+  <form method="dialog"><button class="data-sources-close" aria-label="Close data sources" autofocus>×</button></form>
+  <h2 id="data-sources-title">Data sources</h2>
+  <h3>Main data sources</h3><ul><li><a href="https://www.rsssf.com/" target="_blank" rel="noopener noreferrer">RSSSF</a></li><li><a href="https://github.com/schochastics/football-data" target="_blank" rel="noopener noreferrer">David Schoch’s football-data</a></li><li><a href="https://github.com/openfootball" target="_blank" rel="noopener noreferrer">OpenFootball</a></li><li><a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a></li></ul><h3>Supplementary sources</h3><ul><li><a href="https://www.transfermarkt.com/" target="_blank" rel="noopener noreferrer">Transfermarkt</a></li><li><a href="https://www.football-data.co.uk/" target="_blank" rel="noopener noreferrer">Football-Data.co.uk</a></li><li>Official league and federation websites.</li></ul><h3>Licences</h3><ul><li>OpenFootball: CC0 1.0 (Public Domain).</li><li>David Schoch’s football-data: Open Data Commons Attribution License.</li></ul><p>Results are combined and checked by J-Ratings; Elo ratings are calculated by J-Ratings.</p>
+</dialog>
+
 
 <script src="../site-mappings.js?v=20261005"></script>
 <script>

@@ -535,6 +535,8 @@ body,
 }
 /* J-Ratings dark scrollbars: end */
 </style>
+  <link rel="stylesheet" href="../../site/data-sources.css">
+  <script src="../../site/data-sources.js" defer></script>
 </head>
 <body>
 <header>
@@ -550,6 +552,7 @@ body,
       <a id="nav-home" href="./" class="active-tab">Home</a>
       <a id="nav-compare" href="../compare/">Compare</a>
       <a id="nav-peak" href="../peak/">Peak</a>
+      <button class="data-sources-open" type="button" aria-haspopup="dialog" aria-controls="data-sources-dialog">Data sources</button>
     </nav>
   </div>
 </header>
@@ -631,25 +634,15 @@ body,
 
   <footer class="site-footer">
     <div>Contact: <a href="mailto:jratingscontact@gmail.com">jratingscontact@gmail.com</a></div>
-
-    <div>
-      Historical results data:
-      <a href="https://www.kaggle.com/datasets/lylebegbie/international-rugby-union-results-from-18712022">
-        International Rugby Union Results dataset (Kaggle)
-      </a>
-    </div>
-
-    <div>
-      Additional historical match results referenced from
-      <a href="https://www.rugbydatabase.co.nz/">RugbyDatabase</a>
-    </div>
-
-    <div>
-      Recent match data provided via
-      <a href="https://www.thesportsdb.com/">TheSportsDB API</a>
-    </div>
   </footer>
 </main>
+
+<dialog class="data-sources-dialog" id="data-sources-dialog" aria-labelledby="data-sources-title">
+  <form method="dialog"><button class="data-sources-close" aria-label="Close data sources" autofocus>×</button></form>
+  <h2 id="data-sources-title">Data sources</h2>
+  <ul><li><a href="https://www.kaggle.com/datasets/lylebegbie/international-rugby-union-results-from-18712022" target="_blank" rel="noopener noreferrer">International Rugby Union Results dataset (Kaggle)</a> — historical results data.</li><li><a href="https://www.rugbydatabase.co.nz/" target="_blank" rel="noopener noreferrer">RugbyDatabase</a> — additional historical match results.</li><li><a href="https://www.thesportsdb.com/" target="_blank" rel="noopener noreferrer">TheSportsDB API</a> — recent match data.</li></ul>
+</dialog>
+
 
 <script>
 const DATA_URL = '../data/teams.json';

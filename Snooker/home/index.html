@@ -441,6 +441,8 @@ body,
 }
 /* J-Ratings dark scrollbars: end */
 </style>
+  <link rel="stylesheet" href="../../site/data-sources.css">
+  <script src="../../site/data-sources.js" defer></script>
 </head>
 
 <body>
@@ -456,6 +458,7 @@ body,
       <a href="./" class="active-tab">Home</a>
       <a href="../compare/">Compare</a>
       <a href="../peak/">Peak</a>
+      <button class="data-sources-open" type="button" aria-haspopup="dialog" aria-controls="data-sources-dialog">Data sources</button>
     </nav>
   </div>
 </header>
@@ -542,12 +545,15 @@ body,
 
   <footer class="site-footer">
     <div>Contact: <a href="mailto:jratingscontact@gmail.com">jratingscontact@gmail.com</a></div>
-    <div>
-      Data generously provided by
-      <a href="https://www.snooker.org/" target="_blank" rel="noopener noreferrer" class="data-source-link">Snooker.org</a>.
-    </div>
   </footer>
 </main>
+
+<dialog class="data-sources-dialog" id="data-sources-dialog" aria-labelledby="data-sources-title">
+  <form method="dialog"><button class="data-sources-close" aria-label="Close data sources" autofocus>×</button></form>
+  <h2 id="data-sources-title">Data sources</h2>
+  <p>Data generously provided by <a href="https://www.snooker.org/" target="_blank" rel="noopener noreferrer">Snooker.org</a>.</p>
+</dialog>
+
 
 <script>
   const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches;

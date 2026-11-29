@@ -406,6 +406,8 @@ body,
 }
 /* J-Ratings dark scrollbars: end */
 </style>
+  <link rel="stylesheet" href="../../site/data-sources.css">
+  <script src="../../site/data-sources.js" defer></script>
 </head>
 
 <body>
@@ -423,6 +425,7 @@ body,
       <a href="../tournaments/">Tournaments</a>
       <a href="../compare/">Compare</a>
       <a href="../peak/">Peak</a>
+      <button class="data-sources-open" type="button" aria-haspopup="dialog" aria-controls="data-sources-dialog">Data sources</button>
     </nav>
   </div>
 </header>
@@ -501,35 +504,6 @@ body,
       </button>
     </div>
 
-    <div class="go-meta-summary" style="padding:0 16px 20px; text-align:center;">
-      <div class="go-source-summary">
-        <div>
-          Historical games up to 2025:
-          <a
-            href="https://gogodonline.co.uk/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="data-source-link"
-          >GoGoD</a>
-        </div>
-
-        <div>
-          Games from 2026 onwards:
-          <a
-            href="https://www.goratings.org/en"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="data-source-link"
-          >GoRatings</a>
-          by Rémi Coulom.
-        </div>
-
-        <div>
-          For game databases, SGF records and sources, please visit the links above.
-        </div>
-      </div>
-    </div>
-
     <div id="compare-modal">
       <div>
         <div class="compare-modal-header">
@@ -548,6 +522,13 @@ body,
     </div>
   </section>
 </main>
+
+<dialog class="data-sources-dialog" id="data-sources-dialog" aria-labelledby="data-sources-title">
+  <form method="dialog"><button class="data-sources-close" aria-label="Close data sources" autofocus>×</button></form>
+  <h2 id="data-sources-title">Data sources</h2>
+  <ul><li><a href="https://gogodonline.co.uk/" target="_blank" rel="noopener noreferrer">GoGoD</a> — historical games up to 2025.</li><li><a href="https://www.goratings.org/en" target="_blank" rel="noopener noreferrer">GoRatings</a> by Rémi Coulom — games from 2026 onwards.</li></ul><p>For game databases, SGF records and sources, please visit the links above.</p>
+</dialog>
+
 
 
 
