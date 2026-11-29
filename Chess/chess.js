@@ -18,7 +18,7 @@
     const gender = String(value || '').trim().toLowerCase();
     const label = gender === 'male' ? 'Male' : gender === 'female' ? 'Female' : '';
     if (label) {
-      cell.textContent = gender === 'male' ? 'â™‚' : 'â™€';
+      cell.textContent = gender === 'male' ? '\u2642' : '\u2640';
       cell.setAttribute('aria-label', label);
       cell.title = label;
     }
