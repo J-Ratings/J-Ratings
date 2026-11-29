@@ -86,4 +86,9 @@ Go/pipeline_data/tournament_history/
 Go/data/tournaments/**/*.daily-part
 Go/data/tournaments/**/*.daily-previous
 EuropeanFootball/pipeline_data/reference/shootout_export_cache.json
+Chess/pipeline_data/imports/
+# Chess raw games, downloads, identity audits, rating checkpoints and rebuilds.
+/Chess/pipeline_data/
+/Chess/migration/
+/scripts/chess/legacy/*Backup*
 InternationalFootball/pipeline_data/reference/shootout_export_cache.json

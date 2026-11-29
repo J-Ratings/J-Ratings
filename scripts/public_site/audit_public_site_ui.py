@@ -8,7 +8,7 @@ ROOT = Path("_public_site").resolve()
 if not ROOT.exists():
     raise SystemExit("ERROR: _public_site does not exist. Run the public-site build first.")
 
-for sport in ("EuropeanFootball", "Go", "InternationalFootball", "RugbyUnion", "Snooker"):
+for sport in ("Chess", "EuropeanFootball", "Go", "InternationalFootball", "RugbyUnion", "Snooker"):
     for private in ("tournaments", "data/tournaments", "data/tournament-structure", "data/tournament-overrides", "compare/manual", "compare/top"):
         if (ROOT / sport / private).exists():
             raise SystemExit(f"ERROR: private content in public build: {sport}/{private}")
@@ -21,6 +21,7 @@ functional_private_links = []
 missing_teasers = []
 
 PUBLIC_SPORTS = [
+    "Chess",
     "EuropeanFootball",
     "Go",
     "InternationalFootball",

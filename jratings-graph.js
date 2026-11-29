@@ -48,6 +48,38 @@
     return out;
   }
 
+  // Sample the latest known rating at each period end, carrying it through gaps.
+  function ratingPeriods(series, mode) {
+    const points = series.filter(p => Number.isFinite(p.y) && !Number.isNaN(Date.parse(p.x)))
+      .slice().sort((a, b) => Date.parse(a.x) - Date.parse(b.x));
+    if (!points.length) return [];
+    const start = new Date(String(points[0].x).slice(0, 10) + 'T00:00:00Z');
+    const end = String(points[points.length - 1].x).slice(0, 10);
+    function periodEnd(d) {
+      const y = d.getUTCFullYear(), m = d.getUTCMonth();
+      if (mode === 'weekly') d.setUTCDate(d.getUTCDate() + (7 - d.getUTCDay()) % 7);
+      else if (mode === 'monthly') d = new Date(Date.UTC(y, m + 1, 0));
+      else if (mode === 'quarterly') d = new Date(Date.UTC(y, Math.floor(m / 3) * 3 + 3, 0));
+      else if (mode === 'yearly') d = new Date(Date.UTC(y, 11, 31));
+      else if (mode === 'decade') d = new Date(Date.UTC(Math.floor(y / 10) * 10 + 9, 11, 31));
+      return d;
+    }
+    const out = [];
+    let cursor = periodEnd(start), index = 0, latest;
+    while (true) {
+      const x = cursor.toISOString().slice(0, 10);
+      const sampleDate = x > end ? end : x;
+      while (index < points.length && String(points[index].x).slice(0, 10) <= sampleDate) {
+        latest = points[index++];
+      }
+      if (latest) out.push({...latest, x: sampleDate});
+      if (x >= end) break;
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+      cursor = periodEnd(cursor);
+    }
+    return out;
+  }
+
   function aggregate(series, mode) {
     if (mode === 'daily') return normalise(series, true);
 
@@ -431,7 +463,7 @@
         mode: 'lines',
         line: {
           width: options.lineWidth || DEFAULTS.lineWidth,
-          shape: 'linear',
+          shape: options.lineShape || 'linear',
           color: colour
         },
         hovertemplate: item.hovertemplate ||
@@ -544,7 +576,7 @@
       renderedSeries = rawItems
         .map(item => ({
           ...item,
-          series: aggregate(item.raw || item.series || [], mode)
+          series: (options.aggregateSeries || aggregate)(item.raw || item.series || [], mode)
         }))
         .filter(item => item.series.length);
 
@@ -639,6 +671,20 @@
       }
     }
 
+    function reset() {
+      Plotly.purge(chartEl);
+      delete chartEl._jrHandlersAttached;
+      rememberedXRange = null;
+      initialRangeApplied = false;
+      renderedSeries = [];
+      dataMin = dataMax = null;
+      activeRangeKey = options.defaultRange || DEFAULTS.defaultRange;
+      if (fromYearEl) fromYearEl.value = '';
+      if (toYearEl) toYearEl.value = '';
+      chartEl.textContent = '';
+      renderHtmlLegend([]);
+    }
+
     function setRange(key) {
       const range = rangeFromKey(key, dataMin, dataMax);
       if (!range) return;
@@ -669,6 +715,7 @@
 
     return {
       render,
+      reset,
       setRange,
       getItems: () => renderedSeries
     };
@@ -677,6 +724,7 @@
   window.JRGraph = {
     normalise,
     aggregate,
+    ratingPeriods,
     createChart
   };
 })();

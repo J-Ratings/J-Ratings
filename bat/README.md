@@ -22,6 +22,10 @@ The launchers prevent simultaneous runs of other launchers in this folder.
 
 | Launcher | Purpose |
 | --- | --- |
+| Chess_Preview.bat | Open the already exported Chess website immediately. Does not run any R code. |
+| Chess_Website_Preview.bat | Export saved Chess ratings to website JSON, then open the local preview. Does not calculate ratings or download games. Keep its server window open. |
+| Chess_Update.bat | Continue Chess ratings from the existing checkpoint using new local PGNs, then export website JSON. May request missing broadcast metadata. |
+| Chess_Rebuild_Two_Pass.bat | Full historical two-pass Chess rebuild, with resumable chunks, backup of previous ratings and website export. Uses existing alias rules. |
 | Go_Quick_Update.bat | Refresh timetable and active tournament pages first, then check GoRatings players in recent dated tournament games (completed or pending). Updates Elo, JSON and event links. Requires tournament-source permission. |
 | Go_Weekly_Update.bat | Normal broader GoRatings update: new and recently active profiles, followed by ratings and JSON. |
 | Go_Full_Update.bat | Deep refresh of every selected/listed GoRatings profile; requires typing FULL. Much slower; not a full GoGoD historical rebuild. |

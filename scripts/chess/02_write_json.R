@@ -1,0 +1,28 @@
+# Export only: uses saved ratings; never runs PGN processing or Elo.
+local({
+  library(tictoc)
+  tic.clearlog()
+  tic("Chess website export")
+  withCallingHandlers({
+    source("scripts/chess/legacy/Chess Ratings - Write json.R", local = TRUE, encoding = "UTF-8")
+    status <- system2("python", shQuote("scripts/chess/05_fide_metadata.py"))
+    if (status != 0) stop("Chess metadata enrichment failed.")
+    status <- system2("python", shQuote("scripts/chess/historical_player_metadata.py"))
+    if (status != 0) stop("Historical player metadata enrichment failed.")
+    status <- system2("python", shQuote("scripts/chess/extend_historical_activity.py"))
+    if (status != 0) stop("Historical activity-window export failed.")
+    status <- system2("python", c(shQuote("scripts/chess/yearly_player_countries.py"), "--cached-apply"))
+    if (status != 0) stop("Year-specific country export failed.")
+    status <- system2("python", shQuote("scripts/chess/export_birth_years.py"))
+    if (status != 0) stop("Birth-year export failed.")
+    status <- system2("node", shQuote("scripts/chess/build_display_names.cjs"))
+    if (status != 0) stop("Chess display-name export failed.")
+    status <- system2("python", shQuote("scripts/chess/compact_website_data.py"))
+    if (status != 0) stop("Chess website data compaction failed.")
+    toc(log = TRUE)
+    beepr::beep(1)
+  }, error = function(e) {
+    cat("\nCHESS WEBSITE EXPORT STOPPED: ", conditionMessage(e), "\n", sep = "")
+    try(beepr::beep("sword"), silent = TRUE)
+  })
+})

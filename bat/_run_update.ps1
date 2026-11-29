@@ -11,6 +11,9 @@ $goStages = @('05_build_games.R','06_build_player_map.R','07_calculate_live_elo.
     '08_build_combined_ratings.R','09_build_combined_history.R','02_write_json.R') |
     ForEach-Object { 'scripts/go/' + $_ }
 $plans = @{
+    'chess-export' = @('scripts/chess/02_write_json.R')
+    'chess-update' = @('scripts/chess/01_calculate_elo.R','scripts/chess/02_write_json.R')
+    'chess-two-pass' = @('scripts/chess/run_two_pass_rebuild.R')
     'go-quick' = @('scripts/go/run_daily_tournament_results.R')
     'go-weekly' = @('scripts/go/04_scrape_goratings.R') + $goStages + @('scripts/go/build_tournament_links.R')
     'go-full' = @('scripts/go/04_scrape_goratings.R') + $goStages + @('scripts/go/build_tournament_links.R')

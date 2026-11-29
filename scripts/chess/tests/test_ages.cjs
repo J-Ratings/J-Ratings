@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const {ageInYear} = require('../../../Chess/chess-ages.js');
+assert.equal(ageInYear(1951, 1972), 21);
+assert.equal(ageInYear(1951, '1977'), 26);
+assert.equal(ageInYear(1951, '2026'), 75);
+assert.equal(ageInYear(undefined, 1972), '');
+assert.equal(ageInYear(1951, ''), '');
+assert.equal(ageInYear(2000, 1972), '');
+assert.equal(ageInYear(1800, 2026), '');
+assert.equal(ageInYear('invalid', 2026), '');
+console.log('Age calculations passed.');

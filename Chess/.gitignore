@@ -1,0 +1,5 @@
+# Local pipeline inputs, caches and generated Elo state
+pipeline_data/
+# Local recovery manifests and redundant snapshot exports are not website inputs.
+migration/
+data/*/snapshots/

@@ -5,6 +5,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from compress_public_data import compress_public_data
 
 PUBLIC_COMPARE = True  # Basic graph comparisons are public.
 PUBLIC_FULL_HISTORY = True  # Publish all available rating/profile history.
@@ -24,6 +25,7 @@ OUT_DIR = TEMP_OUT_DIR
 
 # Top-level folders that are part of the website.
 PUBLIC_TOP_LEVEL_DIRS = [
+    "Chess",
     "core",
     "EuropeanFootball",
     "flags",
@@ -41,6 +43,7 @@ PUBLIC_ROOT_FILES = [
     "CNAME",
     "index.html",
     "jratings-graph.js",
+    "public-data.js",
     "logo.png",
     "style.css",
     "Baseball Button.png",
@@ -107,6 +110,7 @@ COMMON_PRIVATE_SPORT_PATHS = [
 PUBLIC_PRIVATE_DIRECTORIES = [
     Path(sport) / rel
     for sport in [
+        "Chess",
         "EuropeanFootball",
         "Go",
         "InternationalFootball",
@@ -132,10 +136,19 @@ def should_ignore_dir(path: Path) -> bool:
 
 
 def copy_tree_filtered(src: Path, dst: Path) -> None:
+    chess_ids = {}
+    if src.name == 'Chess':
+        for pool in ('classical','rapid','blitz','freestyle'):
+            folder = src / 'data' / pool
+            chess_ids[pool] = {str(r['id']) for name in ('players.json','era_starts.json') for r in load_json(folder / name)}
     for item in src.rglob("*"):
         rel = item.relative_to(src)
 
         if should_ignore_dir(rel):
+            continue
+        if src.name == 'Chess' and ('snapshots' in rel.parts or 'migration' in rel.parts or item.name in {'.gitignore', 'README.txt'}):
+            continue
+        if src.name == 'Chess' and len(rel.parts)==4 and rel.parts[0]=='data' and rel.parts[2] in ('games','history') and item.suffix=='.json' and item.stem not in chess_ids.get(rel.parts[1],set()):
             continue
 
         target = dst / rel
@@ -203,6 +216,10 @@ def prepare_public_compare_pages() -> None:
     for sport in PUBLIC_SPORTS:
         target = OUT_DIR / sport / 'compare/index.html'
         if not (OUT_DIR / sport).exists():
+            continue
+        if sport == 'Chess':
+            # Chess already has a public comparison page at the final depth.
+            if not target.exists():raise RuntimeError('Missing Chess comparison page')
             continue
         source = REPO_DIR / sport / 'compare/manual/Compare Graphs/index.html'
         if not source.exists():
@@ -296,6 +313,10 @@ def filter_season_starts(path: Path) -> int:
 
 
 SPORT_PUBLIC_FILTERS = {
+    "Chess": {
+        "dated_dirs": [f"data/{pool}/{kind}" for pool in ('classical','rapid','blitz','freestyle') for kind in ('history','games')],
+        "season_files": [f"data/{pool}/era_starts.json" for pool in ('classical','rapid','blitz','freestyle')],
+    },
     "EuropeanFootball": {
         "dated_dirs": ["data/history", "data/games"],
         "season_files": ["data/season_starts.json"],
@@ -1002,6 +1023,7 @@ def assert_european_football_public_ui_clean() -> None:
 
 
 PUBLIC_SPORTS = [
+    "Chess",
     "EuropeanFootball",
     "Go",
     "InternationalFootball",
@@ -1278,6 +1300,7 @@ def _publish_verified_sport(sport: str) -> None:
 
 
 SPORT_ALIASES = {
+    "chess": "Chess",
     "europeanfootball": "EuropeanFootball",
     "european": "EuropeanFootball",
     "football": "EuropeanFootball",
@@ -1496,6 +1519,7 @@ def build_public_ui_only() -> None:
     print()
     print(f"Verified temporary UI-only public build created at: {TEMP_OUT_DIR}")
     print("Historical public data was not recopied or re-filtered.")
+    compress_public_data(TEMP_OUT_DIR, REPO_DIR)
     print("Public data and UI safety checks: PASS")
 
     _publish_verified_build()
@@ -1514,6 +1538,7 @@ def build_public_site(selected_sport: str | None = None) -> None:
         _copy_one_sport_source(selected_sport)
 
     _clean_and_check_selected_sports(sports)
+    compress_public_data(TEMP_OUT_DIR, REPO_DIR)
 
     print()
     if selected_sport is None:

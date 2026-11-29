@@ -1,0 +1,1553 @@
+[
+  {
+    "names": [
+      "Addison, Wiliam G"
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 0,
+    "end": 9999,
+    "source": "https://en.wikipedia.org/wiki/William_Addison_(chess_player)",
+    "note": "Reviewed misspelling: William Grady Addison; Country field USA; represented USA in 1964 and 1966.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Huebner, Robert"
+    ],
+    "country": "West Germany",
+    "flag": "de",
+    "start": 1949,
+    "end": 1990,
+    "source": "https://www.schachbund.de/news/robert-huebner.html",
+    "note": "German federation documents national-team appearances for West and unified Germany, 1965–2002.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Huebner, Robert"
+    ],
+    "country": "Germany",
+    "flag": "de",
+    "start": 1991,
+    "end": 9999,
+    "source": "https://www.schachbund.de/news/robert-huebner.html",
+    "note": "Unified Germany.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Miles, Anthony J"
+    ],
+    "country": "England",
+    "flag": "gb-eng",
+    "start": 0,
+    "end": 1986,
+    "source": "https://en.wikipedia.org/wiki/Tony_Miles",
+    "note": "Anthony John Miles, known as Tony; England before his late-1987 move. Later transfers left for review.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Miles, Anthony J"
+    ],
+    "country": "England",
+    "flag": "gb-eng",
+    "start": 1992,
+    "end": 2001,
+    "source": "https://en.wikipedia.org/wiki/Tony_Miles",
+    "note": "Returned to representing England in 1991; first unambiguous full subsequent year.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Flohr, Salo"
+    ],
+    "country": "Soviet Union",
+    "flag": "wd-q15180",
+    "start": 1942,
+    "end": 1983,
+    "source": "https://ct24.ceskatelevize.cz/clanek/archiv/zemrel-sachista-salo-flohr-154671",
+    "note": "Source explicitly states he represented USSR after acquiring citizenship in 1942.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Pachman, Ludek"
+    ],
+    "country": "Czechoslovakia",
+    "flag": "cz",
+    "start": 0,
+    "end": 1971,
+    "source": "https://en.wikipedia.org/wiki/Lud%C4%9Bk_Pachman",
+    "note": "Represented Czechoslovakia in eight Olympiads, 1952–1966; emigrated in 1972.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Pachman, Ludek"
+    ],
+    "country": "West Germany",
+    "flag": "de",
+    "start": 1973,
+    "end": 2003,
+    "source": "https://en.wikipedia.org/wiki/Lud%C4%9Bk_Pachman",
+    "note": "Resumed career in West Germany after 1972 emigration; won West German championship in 1978. Boundary year withheld.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Orest N Averkin",
+      "Averkin, Orest N"
+    ],
+    "country": "Soviet Union",
+    "flag": "wd-q15180",
+    "start": 1969,
+    "end": 1978,
+    "source": "https://sovchess.ru/shakhmatist/orest-averkin/",
+    "note": "Soviet student-team representative in 1969; competed in Soviet and RSFSR championships.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Osnos, Viatcheslav"
+    ],
+    "country": "Russia",
+    "flag": "ru",
+    "start": 0,
+    "end": 9999,
+    "source": "https://en.wikipedia.org/wiki/Vyacheslav_Osnos",
+    "note": "Explicit introductory nationality; pre-1992 display uses the approved Soviet fallback.",
+    "basis": "reviewed_nationality_fallback",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Grigoryan, Karen A"
+    ],
+    "country": "Armenia",
+    "flag": "am",
+    "start": 0,
+    "end": 1989,
+    "source": "https://en.wikipedia.org/wiki/Karen_Grigorian",
+    "note": "Karen Ashotovich Grigorian, born 1947; explicit Armenian nationality; Soviet display rule applies. Not Karen H. Grigoryan.",
+    "basis": "reviewed_nationality_fallback",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Podgaets, Mikhail"
+    ],
+    "country": "Ukraine",
+    "flag": "ua",
+    "start": 0,
+    "end": 9999,
+    "source": "https://www.olimpbase.org/Elo/player/P/Podgaets%2C%20Mikhail.html",
+    "note": "Recorded latest federation Ukraine; Soviet display fallback before 1992.",
+    "basis": "reviewed_federation_fallback",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Minasian, A"
+    ],
+    "country": "Armenia",
+    "flag": "am",
+    "start": 1993,
+    "end": 1993,
+    "source": "https://chesshouse.am/storage/wp-content/uploads/2024/08/armpl010824rat.pdf",
+    "note": "Ara and Artashes remain separate candidate identities. Both have ARM federation; country consensus only. No identity merge.",
+    "basis": "candidate_country_consensus",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Byrne, David"
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 1963,
+    "end": 1963,
+    "source": "https://uscf1-nyc1.aodhosting.com/CL-AND-CR-ALL/CL-ALL/1962/1962_07.pdf",
+    "note": "Provisional country for unresolved D. Byrne identity, likely Donald Byrne. US Chess documents American activity. No identity merge or given-name correction.",
+    "basis": "provisional_identity_country",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Gavrikov, V",
+      "Gavrikov, Viktor"
+    ],
+    "country": "Soviet Union",
+    "flag": "wd-q15180",
+    "start": 0,
+    "end": 1991,
+    "source": "https://en.wikipedia.org/wiki/Viktor_Gavrikov",
+    "note": "Country field explicitly USSR until 1991; abbreviation merge authorized. Later transfers not inferred here.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Kuzmin, Gennadi P",
+      "Kuzmin, Gennadiy"
+    ],
+    "country": "Ukraine",
+    "flag": "ua",
+    "start": 0,
+    "end": 9999,
+    "source": "https://www.ukrchess.org.ua/kvalif/rapid.pdf",
+    "note": "Historical GM Gennadi P. Kuzmin is FIDE 14100070, UKR; pre-1992 Soviet fallback. Current conflicting modern ID must not supply country.",
+    "basis": "reviewed_federation_fallback",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Panchenko, A",
+      "Panchenko, Alexander N"
+    ],
+    "country": "Soviet Union",
+    "flag": "wd-q15180",
+    "start": 0,
+    "end": 1991,
+    "source": "https://en.wikipedia.org/wiki/Alexander_Panchenko",
+    "note": "Historical Russian grandmaster; authorized abbreviation merge. Soviet-era country only.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Schmid, L",
+      "Schmid, Lothar"
+    ],
+    "country": "West Germany",
+    "flag": "de",
+    "start": 1949,
+    "end": 1990,
+    "source": "https://olimpbase.org/Elo/player/S/Schmid%2C%20Lothar.html",
+    "note": "Historical national federation GER; standard black-red-gold flag; authorized abbreviation merge.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Schmid, L",
+      "Schmid, Lothar"
+    ],
+    "country": "Germany",
+    "flag": "de",
+    "start": 1991,
+    "end": 2013,
+    "source": "https://en.wikipedia.org/wiki/Lothar_Schmid",
+    "note": "Unified Germany.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Benk?, Pál",
+      "Benko, Pal"
+    ],
+    "country": "Hungary",
+    "flag": "hu",
+    "start": 0,
+    "end": 1956,
+    "source": "https://www.olimpbase.org/players/souemc0a.html",
+    "note": "Olympiad representation HUN in 1956; departure in 1957, US emigration in 1958. Boundary years withheld.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Benk?, Pál",
+      "Benko, Pal"
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 1959,
+    "end": 2019,
+    "source": "https://en.wikipedia.org/wiki/Pal_Benko",
+    "note": "Emigrated to USA in 1958; following full years. Authorized damaged-name merge.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Gligoric, Svetozar",
+      "Gligori?, Svetozar"
+    ],
+    "country": "Yugoslavia",
+    "flag": "historical-yugoslavia",
+    "start": 1946,
+    "end": 1991,
+    "source": "https://en.wikipedia.org/wiki/Svetozar_Gligori%C4%87",
+    "note": "Country field Yugoslavia to Serbia; historical Yugoslav country used for the pre-breakup period. Individual transfer boundary remains under review.",
+    "basis": "reviewed_historical_fallback",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Ivkov, Borislav"
+    ],
+    "country": "Yugoslavia",
+    "flag": "historical-yugoslavia",
+    "start": 1950,
+    "end": 1991,
+    "source": "https://en.wikipedia.org/wiki/Borislav_Ivkov",
+    "note": "Country history Yugoslavia to Serbia; historical pre-breakup Yugoslav representation.",
+    "basis": "reviewed_historical_fallback",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Fuderer, Andrija"
+    ],
+    "country": "Yugoslavia",
+    "flag": "historical-yugoslavia",
+    "start": 1951,
+    "end": 1958,
+    "source": "https://www.belgianchesshistory.be/tournament/international-tournament-belgrade-2/",
+    "note": "Recorded as YUG in 1952; Yugoslav Olympiad representative in the 1950s. Limited to this historical period, not later Belgian career.",
+    "basis": "reviewed_historical_fallback",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Khalifman, Alexander"
+    ],
+    "country": "Germany",
+    "flag": "de",
+    "start": 1991,
+    "end": 1991,
+    "scope": "year_start",
+    "source": "https://www.olimpbase.org/Elo/player/K/Khalifman%2C%20Alexander.html",
+    "note": "January 1991 FIDE list explicitly records GER, ID 4614097. January 1992 still GER, July 1992 RUS; annual-start scope prevents projecting January across a later transfer.",
+    "basis": "reviewed_dated_rating_list",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Khalifman, Alexander"
+    ],
+    "country": "Germany",
+    "flag": "de",
+    "start": 1992,
+    "end": 1992,
+    "scope": "year_start",
+    "source": "https://www.olimpbase.org/Elo/player/K/Khalifman%2C%20Alexander.html",
+    "note": "January 1992 FIDE list explicitly records GER, ID 4614097. January 1992 still GER, July 1992 RUS; annual-start scope prevents projecting January across a later transfer.",
+    "basis": "reviewed_dated_rating_list",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Vyzmanavin, Alexey"
+    ],
+    "country": "Russia",
+    "flag": "ru",
+    "start": 1995,
+    "end": 1995,
+    "source": "https://www.olimpbase.org/~~V/Elo/Elo199501g.html",
+    "note": "January 1995 FIDE list: 4100190, RUS; July list and 1995 European Club Cup confirm Russia.",
+    "basis": "reviewed_dated_rating_list",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Dvoretzky, Mark"
+    ],
+    "country": "Russia",
+    "flag": "ru",
+    "start": 0,
+    "end": 2016,
+    "source": "https://www.fide.com/images/stories/NEWS_2017/Trainers/FIDE_Trainers_Awards_Nominees.pdf",
+    "note": "FIDE identifies Dvoretsky Mark (Russia); spelling variant Dvoretzky. Pre-1992 display uses the approved Soviet fallback.",
+    "basis": "reviewed_federation_fallback",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Steinitz, William"
+    ],
+    "country": "Austria-Hungary",
+    "flag": "historical-austria-hungary",
+    "start": 1867,
+    "end": 1888,
+    "source": "https://www.chesshistory.com/winter/extra/steinitz1.html",
+    "note": "Wikipedia country field Austrian Empire / Austria-Hungary then USA; naturalized 23 November 1888. Year-start 1888 precedes naturalization.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Steinitz, William"
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 1889,
+    "end": 1900,
+    "source": "https://www.chesshistory.com/winter/extra/steinitz1.html",
+    "note": "First full year after naturalization on 23 November 1888.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Steinitz, William"
+    ],
+    "country": "Austrian Empire",
+    "flag": "historical-austrian-empire",
+    "start": 1804,
+    "end": 1866,
+    "source": "https://en.wikipedia.org/wiki/Wilhelm_Steinitz",
+    "note": "Country field Austrian Empire before the 1867 constitutional change.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Bogoljubow, Efim"
+    ],
+    "country": "Russian Empire",
+    "flag": "wd-q34266",
+    "start": 1889,
+    "end": 1916,
+    "source": "https://en.wikipedia.org/wiki/Efim_Bogoljubow",
+    "note": "Russian Empire before revolution; interwar German citizenship treated separately.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Bogoljubow, Efim"
+    ],
+    "country": "Soviet Union",
+    "flag": "wd-q15180",
+    "start": 1923,
+    "end": 1926,
+    "source": "https://en.chessbase.com/post/efim-bogoljubow-a-chess-career",
+    "note": "Soviet champion 1924 and 1925; left Soviet representation in 1926; German citizen 1927.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Bogoljubow, Efim"
+    ],
+    "country": "Germany",
+    "flag": "de",
+    "start": 1928,
+    "end": 1952,
+    "source": "https://en.chessbase.com/post/efim-bogoljubow-a-chess-career",
+    "note": "German citizenship in 1927 and German Olympiad representation in 1931. Country association is documented; current German artwork is representative, not a claim about the wartime flag design.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Horwitz, Bernhard"
+    ],
+    "country": "UK",
+    "flag": "gb",
+    "start": 1846,
+    "end": 1885,
+    "source": "https://en.wikisource.org/wiki/Dictionary_of_National_Biography,_1885-1900/Horwitz,_Bernard",
+    "note": "Settled in England around 1845; British chess association before FIDE.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Nimzowitsch, Aron"
+    ],
+    "country": "Denmark",
+    "flag": "dk",
+    "start": 1923,
+    "end": 1935,
+    "source": "https://en.wikipedia.org/wiki/Aron_Nimzowitsch",
+    "note": "Danish chess association after moving to Copenhagen in 1922. Earlier Russian/Latvian years left unresolved.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Flohr, Salo"
+    ],
+    "country": "Czechoslovakia",
+    "flag": "cz",
+    "start": 1920,
+    "end": 1938,
+    "source": "https://www.chess.cz/obcan-flohr/",
+    "note": "Czech residence from 1920 and national representation from 1930, before citizenship in 1933; pre-1930 country association is provisional.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Bernstein, Ossip"
+    ],
+    "country": "Russian Empire",
+    "flag": "wd-q34266",
+    "start": 1882,
+    "end": 1916,
+    "source": "https://en.wikipedia.org/wiki/Ossip_Bernstein",
+    "note": "Russian representation before 1917; departure for France occurred in 1918.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Bernstein, Ossip"
+    ],
+    "country": "France",
+    "flag": "fr",
+    "start": 1919,
+    "end": 1962,
+    "source": "https://en.wikipedia.org/wiki/Ossip_Bernstein",
+    "note": "French chess association after fleeing Russia in 1918; later French Olympiad representative.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Kipping, James Stanley"
+    ],
+    "country": "UK",
+    "flag": "gb",
+    "start": 1850,
+    "end": 1885,
+    "source": "https://www.chessleague.cloud/wiki/index.php?title=C.S.Kipping",
+    "note": "Manchester chess player and Bank of England employee; pre-FIDE British association.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Lilienthal, Andor"
+    ],
+    "country": "Hungary",
+    "flag": "hu",
+    "start": 1911,
+    "end": 1938,
+    "source": "https://en.wikipedia.org/wiki/Andor_Lilienthal",
+    "note": "Wikipedia Country field Hungary followed by Soviet Union 1939–1965; represented Hungary in 1933, 1935 and 1937 Olympiads.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Kolisch, Ignatz"
+    ],
+    "country": "Austrian Empire",
+    "flag": "historical-austrian-empire",
+    "start": 1837,
+    "end": 1866,
+    "source": "https://en.wikipedia.org/wiki/Ignatz_Kolisch",
+    "note": "Country Austria-Hungary must not be projected before its creation in 1867; earlier years belong to Austrian Empire.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Kolisch, Ignatz"
+    ],
+    "country": "Austria-Hungary",
+    "flag": "historical-austria-hungary",
+    "start": 1867,
+    "end": 1918,
+    "source": "https://en.wikipedia.org/wiki/Ignatz_Kolisch",
+    "note": "Explicit Austro-Hungarian chess association. Black-yellow is a representative Habsburg/Austrian flag; the dual monarchy had no single common national flag.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Wittek, Alexander"
+    ],
+    "country": "Austria-Hungary",
+    "flag": "historical-austria-hungary",
+    "start": 1867,
+    "end": 1918,
+    "source": "https://en.wikipedia.org/wiki/Alexander_Wittek",
+    "note": "Explicit Austro-Hungarian chess association. Black-yellow is a representative Habsburg/Austrian flag; the dual monarchy had no single common national flag.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Gelbfuhs, Oscar"
+    ],
+    "country": "Austria-Hungary",
+    "flag": "historical-austria-hungary",
+    "start": 1867,
+    "end": 1918,
+    "source": "https://en.wikipedia.org/wiki/Oscar_Gelbfuhs",
+    "note": "Explicit Austro-Hungarian chess association. Black-yellow is a representative Habsburg/Austrian flag; the dual monarchy had no single common national flag.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Schwarz, Adolf"
+    ],
+    "country": "Austria-Hungary",
+    "flag": "historical-austria-hungary",
+    "start": 1867,
+    "end": 1918,
+    "source": "https://en.wikipedia.org/wiki/Adolf_Schwarz",
+    "note": "Explicit Austro-Hungarian chess association. Black-yellow is a representative Habsburg/Austrian flag; the dual monarchy had no single common national flag.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Rosenthal, Samuel"
+    ],
+    "country": "France",
+    "flag": "fr",
+    "start": 1872,
+    "end": 1902,
+    "source": "https://en.wikipedia.org/wiki/Samuel_Rosenthal",
+    "note": "French chess association after return from temporary wartime exile in London.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Olland, Adolf George",
+      "Leussen, Benjamin",
+      "Esser, Jan"
+    ],
+    "country": "Netherlands",
+    "flag": "nl",
+    "start": 1880,
+    "end": 1933,
+    "source": "https://oudzuylenutrecht.nl/geschiedschrijving-door-olland/",
+    "note": "Contemporary memoir by Olland identifies these players with Dutch chess and Utrecht club activity.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Reti, Richard"
+    ],
+    "country": "Austria-Hungary",
+    "flag": "historical-austria-hungary",
+    "start": 1889,
+    "end": 1917,
+    "source": "https://en.wikipedia.org/wiki/Richard_R%C3%A9ti",
+    "note": "Infobox Kingdom of Hungary before 1918, within Austria-Hungary. Successor Czechoslovakia applies after 1918.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Lebedev, Sergey"
+    ],
+    "country": "Russian Empire",
+    "flag": "wd-q34266",
+    "start": 1868,
+    "end": 1916,
+    "source": "https://en.wikipedia.org/wiki/Sergey_Lebedev_(chess_player)",
+    "note": "Biography explicitly describes Russian Empire then Soviet chess career.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Levenfish, Grigory"
+    ],
+    "country": "Soviet Union",
+    "flag": "wd-q15180",
+    "start": 1923,
+    "end": 1961,
+    "source": "https://en.wikipedia.org/wiki/Grigory_Levenfish",
+    "note": "Soviet chess career, twice Soviet champion; do not project USSR before 1923.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Steiner, Lajos"
+    ],
+    "country": "Hungary",
+    "flag": "hu",
+    "start": 1903,
+    "end": 1938,
+    "source": "https://adb.anu.edu.au/biography/steiner-lajos-11758",
+    "note": "Hungarian master before settling in Australia in 1939.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Steiner, Lajos"
+    ],
+    "country": "Australia",
+    "flag": "au",
+    "start": 1940,
+    "end": 1975,
+    "source": "https://adb.anu.edu.au/biography/steiner-lajos-11758",
+    "note": "First full year after settling in Australia in 1939.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Morrison, John Stuart"
+    ],
+    "country": "Canada",
+    "flag": "ca",
+    "start": 1910,
+    "end": 1950,
+    "source": "https://en.wikipedia.org/wiki/John_Morrison_(chess_player)",
+    "note": "Five-time Canadian champion 1910–1926; Canadian representative in 1939.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Romanovsky, Pjotr",
+      "Romanovsky, Peter Arsenievich"
+    ],
+    "country": "Russian Empire",
+    "flag": "wd-q34266",
+    "start": 1892,
+    "end": 1916,
+    "source": "https://en.wikipedia.org/wiki/Pyotr_Romanovsky",
+    "note": "Same Pyotr Arsenyevich Romanovsky biography: Russian chess career before 1917. Country attribution only; does not merge player identities.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Romanovsky, Pjotr",
+      "Romanovsky, Peter Arsenievich"
+    ],
+    "country": "Soviet Union",
+    "flag": "wd-q15180",
+    "start": 1923,
+    "end": 1964,
+    "source": "https://www.newinchess.com/selected-games",
+    "note": "Soviet champion 1923 and 1927; documented Soviet chess career.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Von Jaenisch, Carl Friedrich"
+    ],
+    "country": "Russian Empire",
+    "flag": "wd-q34266",
+    "start": 1813,
+    "end": 1872,
+    "source": "https://en.wikipedia.org/wiki/Carl_Jaenisch",
+    "note": "Carl Ferdinand von Jaenisch, Russian/Finnish theorist active in St Petersburg; Finland was then part of Russian Empire.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Dus Chotimirsky, Fedor"
+    ],
+    "country": "Russian Empire",
+    "flag": "wd-q34266",
+    "start": 1881,
+    "end": 1916,
+    "source": "https://en.wikipedia.org/wiki/Fedor_Duz-Khotimirsky",
+    "note": "Biography lists Dus-Chotimirski transliteration; Russian and later Soviet chess career.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Salwe, Georg"
+    ],
+    "country": "Russian Empire",
+    "flag": "wd-q34266",
+    "start": 1862,
+    "end": 1916,
+    "source": "https://en.wikipedia.org/wiki/Gersz_Salwe",
+    "note": "Henryk Jerzy / Georg / Gersz Salwe played in the Russian championships; later Polish years are not extrapolated back before independence.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "De Labourdonnais, Louis"
+    ],
+    "country": "France",
+    "flag": "fr",
+    "start": 1800,
+    "end": 1839,
+    "source": "https://en.wikipedia.org/wiki/La_Bourdonnais%E2%80%93McDonnell_chess_matches",
+    "note": "Louis-Charles Mahe de La Bourdonnais represented French chess in his matches against McDonnell.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Elson, Jacob"
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 1868,
+    "end": 1909,
+    "source": "https://dieschwalbe.de/personalia266.htm",
+    "note": "German problem-chess society records emigration to America and American Chess Nuts compositions already in 1868; later American amateur career.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Fleissig, Maximilian",
+      "Heral, Josef"
+    ],
+    "country": "Austria-Hungary",
+    "flag": "historical-austria-hungary",
+    "start": 1873,
+    "end": 1876,
+    "source": "https://zanchess.wordpress.com/2016/03/01/vienna-1873-the-english-view/",
+    "note": "Contemporary English tournament report explicitly lists Fleissig and Heral as representing Austria in Vienna 1873; retained in subsequent carried-forward years.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Popert, HW."
+    ],
+    "country": "UK",
+    "flag": "gb",
+    "start": 1840,
+    "end": 1841,
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/63/The_chess-player%27s_companion-_%28IA_chessplayerscomp00stau_0%29.pdf",
+    "note": "Staunton identifies Popert of London Chess Club and his 1840 match against himself. Subsequent return to Germany prevents extending this indefinitely.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Sultan Khan, Mir"
+    ],
+    "country": "England",
+    "flag": "gb-eng",
+    "start": 1930,
+    "end": 1933,
+    "source": "https://www.olimpbase.org/players/h7b3vxfg.html",
+    "note": "England Olympiad representative 1930, 1931 and 1933, rather than anachronistic Pakistan.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Lipschuetz, Samuel"
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 1881,
+    "end": 1905,
+    "source": "https://en.wikipedia.org/wiki/Samuel_Lipschutz",
+    "note": "Moved to New York in 1880; US champion 1892–1894. Disputed first name does not affect country association.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Saemisch, Friedrich",
+      "Saemisch, Fritz"
+    ],
+    "country": "Germany",
+    "flag": "de",
+    "start": 1919,
+    "end": 1948,
+    "source": "https://www.chesshistory.com/winter/extra/saemisch.html",
+    "note": "Chess grandmaster Friedrich/Fritz Saemisch born 1896; explicitly excludes similarly named politician born 1869.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Halprin, Alexander"
+    ],
+    "country": "Austria-Hungary",
+    "flag": "historical-austria-hungary",
+    "start": 1895,
+    "end": 1918,
+    "source": "https://vindication-of-bobby-fischer.co/images/century-in-chess/1921/american-chess-bulletin-1921.pdf",
+    "note": "Contemporary obituary says Austrian nationality; Vienna chess and magazine activity documented from 1895.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Colle, Edgar"
+    ],
+    "country": "Belgium",
+    "flag": "be",
+    "start": 1897,
+    "end": 1932,
+    "source": "https://www.belgianchesshistory.be/players/",
+    "note": "Edgar/Edgard Colle, Belgian champion and international representative.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Alexander, Conol Hugh"
+    ],
+    "country": "England",
+    "flag": "gb-eng",
+    "start": 1933,
+    "end": 1958,
+    "source": "https://www.englishchess.org.uk/wp-content/uploads/2023/08/Chess-Moves-August-2023.pdf",
+    "note": "Misspelled Conel Hugh O Donel Alexander; England Olympiad representative six times 1933–1958. Country attribution does not merge identities.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Pilnik, Herman"
+    ],
+    "country": "Argentina",
+    "flag": "ar",
+    "start": 1940,
+    "end": 1981,
+    "source": "https://es.chessbase.com/post/zenon-franco-645-herman-pilnik",
+    "note": "Argentine sporting representative throughout international career. Sources disagree about 1930/1939 arrival, so reviewed period starts after both.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Grundy, James Glover"
+    ],
+    "country": "UK",
+    "flag": "gb",
+    "start": 1880,
+    "end": 1885,
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/65/De_Witt%27s_American_chess_manual._Containing_full_instructions_for_young_players_%28IA_dewittsamericanc00chad%29.pdf",
+    "note": "Contemporary account of 1880 congress calls him leading player of Manchester Club, England; carried-forward years retain that association.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Jasnogrodsky, Nicolai"
+    ],
+    "country": "UK",
+    "flag": "gb",
+    "start": 1891,
+    "end": 1892,
+    "source": "https://en.wikipedia.org/wiki/Nicolai_Jasnogrodsky",
+    "note": "London chess association at Simpsons by 1891, before departure to New York in 1893.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Flohr, Salo"
+    ],
+    "country": "Czechoslovakia",
+    "flag": "cz",
+    "start": 1939,
+    "end": 1939,
+    "source": "https://www.slu.cas.cz/cs/flohr-salo-solomon-michajlovic-1270",
+    "note": "At year-start 1939, prior to emigration to USSR later that year. Soviet citizenship acquired 1942.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29",
+    "scope": "year_start"
+  },
+  {
+    "names": [
+      "Reti, Richard"
+    ],
+    "country": "Austria-Hungary",
+    "flag": "historical-austria-hungary",
+    "start": 1918,
+    "end": 1918,
+    "source": "https://en.wikipedia.org/wiki/Richard_R%C3%A9ti",
+    "note": "Year-start 1918 precedes dissolution of Austria-Hungary and foundation of Czechoslovakia in late 1918.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29",
+    "scope": "year_start"
+  },
+  {
+    "names": [
+      "Thomas, George Alan"
+    ],
+    "country": "UK",
+    "flag": "gb",
+    "start": 1896,
+    "end": 1924,
+    "source": "https://saund.co.uk/britbase/pgn/191404engned-viewer.html",
+    "note": "Represented Great Britain against Netherlands in 1914; pre-FIDE home nations grouped as UK.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Foltys, Jan"
+    ],
+    "country": "Czechoslovakia",
+    "flag": "cz",
+    "start": 1936,
+    "end": 1939,
+    "source": "https://en.wikipedia.org/wiki/Jan_Foltys",
+    "note": "Czechoslovak Olympiad team in 1936, 1937 and 1939; wartime protectorate period not inferred.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Brekke, Jac"
+    ],
+    "country": "Norway",
+    "flag": "no",
+    "start": 1906,
+    "end": 1925,
+    "source": "https://2000.sjakk.no/filarkiv/nsf/norsk_sjakkblad/arkiv/nsb%201925-7-8.pdf",
+    "note": "Norwegian federation contemporary biography: Christiania club from 1906, national champion 1919, 1920, 1923, 1925.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Yates, Frederick"
+    ],
+    "country": "UK",
+    "flag": "gb",
+    "start": 1909,
+    "end": 1924,
+    "source": "https://commons.wikimedia.org/wiki/Category:Frederick_Yates",
+    "note": "English master Fred/Frederick Dewhurst Yates; home nations grouped as UK before FIDE.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Yates, Frederick"
+    ],
+    "country": "England",
+    "flag": "gb-eng",
+    "start": 1925,
+    "end": 1932,
+    "source": "https://commons.wikimedia.org/wiki/Category:Frederick_Yates",
+    "note": "English master Fred/Frederick Dewhurst Yates.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Kan, I"
+    ],
+    "country": "Soviet Union",
+    "flag": "wd-q15180",
+    "start": 1929,
+    "end": 1948,
+    "source": "https://en.wikipedia.org/wiki/1931_USSR_Chess_Championship",
+    "note": "Provisional initial-name identification with Ilya Kan, documented 1931 Soviet championship participant. No identity merge.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Dubinin, Peter"
+    ],
+    "country": "Soviet Union",
+    "flag": "wd-q15180",
+    "start": 1934,
+    "end": 1947,
+    "source": "https://www.olimpbase.org/statistics-ind/urs-individual.html",
+    "note": "Soviet championship participant Peter Dubinin, 1934, 1939–1940, 1947.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Richter, K"
+    ],
+    "country": "Germany",
+    "flag": "de",
+    "start": 1930,
+    "end": 1948,
+    "source": "https://en.wikipedia.org/wiki/Kurt_Richter",
+    "note": "Provisional initial-name association with Kurt Richter, German international master born 1900. Not an identity merge.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Brinckmann, Alfred"
+    ],
+    "country": "Germany",
+    "flag": "de",
+    "start": 1920,
+    "end": 1948,
+    "source": "https://www.schachbund.de/index.php/dem1920.html",
+    "note": "German federation records Brinckmann in Berlin 1920 congress.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Michelsen, Einar"
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 1907,
+    "end": 1915,
+    "source": "https://best-in-chess.blogspot.com/1985/04/einar-michelsen-1907.html",
+    "note": "Reproduced contemporary 1907 report identifies Michelsen of Chicago, Western Chess Association champion; Danish birthplace is not treated as sporting country.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Matanovic, Aleksandar"
+    ],
+    "country": "Yugoslavia",
+    "flag": "historical-yugoslavia",
+    "start": 1946,
+    "end": 1991,
+    "source": "https://www.olimpbase.org/teams/yug_i11.html",
+    "note": "Yugoslav national representative, not modern Serbia in pre-breakup rankings. Early career association provisional before first Olympiad in 1954.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Gligori?, Svetozar",
+      "Gligoric, Svetozar"
+    ],
+    "country": "Yugoslavia",
+    "flag": "wd-q36704",
+    "start": 1945,
+    "end": 1945,
+    "source": "https://en.wikipedia.org/wiki/Svetozar_Gligori%C4%87",
+    "note": "Year-start 1945 precedes formal abolition of Kingdom of Yugoslavia in November; pre-socialist tricolour retained as representative.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29",
+    "scope": "year_start"
+  },
+  {
+    "names": [
+      "Schmid, L",
+      "Schmid, Lothar"
+    ],
+    "country": "Germany",
+    "flag": "de",
+    "start": 1945,
+    "end": 1948,
+    "source": "https://en.wikipedia.org/wiki/Lothar_Schmid",
+    "note": "Postwar German chess, before foundation of West Germany in May 1949. Initial-name pair already user-approved for later merge.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Elder, Frederic"
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 1871,
+    "end": 1879,
+    "source": "https://en.wikipedia.org/wiki/American_Chess_Congress",
+    "note": "Frederic/Frederick Elder identified as USA in 1871 congress table; retained association through five-year ranking carry-forward.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Minchin, James Innes"
+    ],
+    "country": "UK",
+    "flag": "gb",
+    "start": 1866,
+    "end": 1903,
+    "source": "https://chessmail.com/research/vizayan-pt1.html",
+    "note": "British amateur and St Georges Chess Club honorary secretary; published tournament history identifies British association.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Schottlaender, Adolf"
+    ],
+    "country": "German Empire",
+    "flag": "wd-q43287",
+    "start": 1879,
+    "end": 1885,
+    "source": "https://www.abaa.org/book/474874515",
+    "note": "Likely corrupted Arnold Schottlaender given name: 1879 German congress record lists Arnold as German representative. Provisional country only; identity/name not merged.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Bier, Max",
+      "Von Minckwitz, Johannes"
+    ],
+    "country": "German Empire",
+    "flag": "wd-q43287",
+    "start": 1871,
+    "end": 1918,
+    "source": "https://www.abaa.org/book/474874515",
+    "note": "Tournament book description lists Max Bier and Johannes von Minckwitz among German representatives in 1879.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Knorre, Victor"
+    ],
+    "country": "Russian Empire",
+    "flag": "wd-q34266",
+    "start": 1864,
+    "end": 1871,
+    "source": "https://en.wikipedia.org/wiki/Viktor_Knorre",
+    "note": "Biography explicitly describes Russian astronomer and chess player of German origin. Provisional nationality association; Berlin residence alone is not treated as German representation.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Schmidt, Paul Felix"
+    ],
+    "country": "Germany",
+    "flag": "de",
+    "start": 1939,
+    "end": 1945,
+    "source": "https://en.wikipedia.org/wiki/Paul_Felix_Schmidt",
+    "note": "Explicit German representation in country history. Republic tricolour is representative country artwork, not wartime regime design.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Schmidt, Paul Felix"
+    ],
+    "country": "Germany",
+    "flag": "de",
+    "start": 1946,
+    "end": 1949,
+    "source": "https://en.wikipedia.org/wiki/Paul_Felix_Schmidt",
+    "note": "Year-start 1949 precedes foundation of West Germany in May 1949.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29",
+    "scope": "year_start"
+  },
+  {
+    "names": [
+      "Kostic, B"
+    ],
+    "country": "Austria",
+    "flag": "at",
+    "start": 1919,
+    "end": 1926,
+    "source": "https://en.wikipedia.org/wiki/Boris_Kosti%C4%87",
+    "note": "Boris Kostic: Country field explicitly Austria 1918–1927, before Yugoslavia; abbreviated-name country association only.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Lowtzky, Mojsesz",
+      "Lowcki, Moishe Leopoldowicz"
+    ],
+    "country": "Russian Empire",
+    "flag": "wd-q34266",
+    "start": 1903,
+    "end": 1916,
+    "source": "https://en.wikipedia.org/wiki/Moishe_Lowtzky",
+    "note": "Moishe / Mojzesz Lowtzky / Lowcki played Russian championships in 1903 and 1913–1914, before Polish independence. Historical association rather than inferred modern Ukrainian flag.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Golmayo Zupide, Celso"
+    ],
+    "country": "Cuba",
+    "flag": "cu",
+    "start": 1862,
+    "end": 1898,
+    "source": "https://en.wikipedia.org/wiki/Celso_Golmayo_Z%C3%BApide",
+    "note": "Cuban champion from 1862 and described as first Cuban player in European tournaments. Sporting Cuban association, not a claim that Cuba was already an independent state.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Van Vliet, Louis"
+    ],
+    "country": "Netherlands",
+    "flag": "nl",
+    "start": 1889,
+    "end": 1932,
+    "source": "https://en.wikipedia.org/wiki/Louis_van_Vliet",
+    "note": "Biography explicitly identifies Dutch master Louis Moses van Vliet; London residence alone is not treated as British nationality.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Bleykmans, Dirk"
+    ],
+    "country": "Netherlands",
+    "flag": "nl",
+    "start": 1890,
+    "end": 1944,
+    "source": "https://en.wikipedia.org/wiki/Dirk_Bleijkmans",
+    "note": "Biography explicitly gives Bleykmans spelling for Dutch master Jan Dirk Bleijkmans.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Nyholm, Gustav"
+    ],
+    "country": "Sweden",
+    "flag": "se",
+    "start": 1900,
+    "end": 1957,
+    "source": "https://en.wikipedia.org/wiki/Gustaf_Nyholm",
+    "note": "Gustaf / Gustav Nyholm, Swedish master, national champion and Swedish Olympiad representative.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Berndtsson Kullberg, Karl"
+    ],
+    "country": "Sweden",
+    "flag": "se",
+    "start": 1910,
+    "end": 1943,
+    "source": "https://en.wikipedia.org/wiki/Karl_Berndtsson",
+    "note": "Full name Karl Mathias Berndtsson Kullberg; Swedish master and Olympiad representative.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Nilsson, Oscar"
+    ],
+    "country": "Sweden",
+    "flag": "se",
+    "start": 1916,
+    "end": 1920,
+    "source": "https://schack.se/wp-content/uploads/arkiv/vb/yearbook_1917.pdf",
+    "note": "Contemporary Swedish federation yearbook records Oscar Nilsson in Swedish club play; association is provisional.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Suechting, Hugo"
+    ],
+    "country": "German Empire",
+    "flag": "wd-q43287",
+    "start": 1874,
+    "end": 1916,
+    "source": "https://en.wikipedia.org/wiki/Hugo_S%C3%BCchting",
+    "note": "Biography explicitly identifies Suechting spelling for German player Hugo Suchting, before 1918.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Von Balla, Zoltan"
+    ],
+    "country": "Austria-Hungary",
+    "flag": "historical-austria-hungary",
+    "start": 1906,
+    "end": 1917,
+    "source": "https://www.chesshistory.com/winter/winter14.html",
+    "note": "Hungarian player Zoltan Balla was commonly styled von Balla; Hungarian champion within Austria-Hungary.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Delmar, Eugene"
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 1870,
+    "end": 1909,
+    "source": "https://nysca.net/pdf/summer13.pdf",
+    "note": "New York State Chess Association historical champions list; American master Eugene Delmar.",
+    "basis": "reviewed_country_period",
+    "inferred": false,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Barry, JF."
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 1890,
+    "end": 1933,
+    "source": "https://www.chess.com/article/view/the-mandarins-of-the-yellow-buttons",
+    "note": "John Finan Barry, Boston and New England champion; abbreviated-name identification provisional.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Burille, Constant Fedinand"
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 1884,
+    "end": 1914,
+    "source": "https://www.chess.com/article/view/the-mandarins-of-the-yellow-buttons",
+    "note": "Contemporary Illustrated American biography quoted for Constant Ferdinand Burille, Boston chess player; obvious misspelling retained in identity registry.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Congdon, James Adams"
+    ],
+    "country": "United States",
+    "flag": "us",
+    "start": 1870,
+    "end": 1885,
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/65/De_Witt%27s_American_chess_manual._Containing_full_instructions_for_young_players_%28IA_dewittsamericanc00chad%29.pdf",
+    "note": "Contemporary 1880 congress account identifies General Congdon of Washington; American chess association.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  },
+  {
+    "names": [
+      "Georgiev, Ki"
+    ],
+    "country": "Bulgaria",
+    "flag": "bg",
+    "start": 2000,
+    "end": 2026,
+    "source": "https://en.wikipedia.org/wiki/Kiril_Georgiev",
+    "note": "User-approved alias of Kiril Georgiev, whose installed full-name profile has Bulgarian flag. Country metadata only, pending identity rebuild.",
+    "basis": "reviewed_historical_association",
+    "inferred": true,
+    "reviewed_on": "2026-11-29"
+  }
+]

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" role="img" aria-label="Yugoslavia">
+  <!-- SFR Yugoslavia, 1946–1992: blue-white-red with a gold-bordered red star.
+       Reference: https://en.wikipedia.org/wiki/Flag_of_Yugoslavia -->
+  <path fill="#003893" d="M0 0h900v150H0z"/>
+  <path fill="#fff" d="M0 150h900v150H0z"/>
+  <path fill="#de0000" d="M0 300h900v150H0z"/>
+  <path fill="#de0000" stroke="#fcd116" stroke-width="6" stroke-linejoin="miter" d="M450 75 483.7 178.6 592.7 178.6 504.5 242.7 538.2 346.4 450 282.3 361.8 346.4 395.5 242.7 307.3 178.6 416.3 178.6z"/>
+</svg>
