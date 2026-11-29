@@ -13,8 +13,29 @@ def choose_birth(candidates,first,last):
     return birth if 5<=first-birth<=100 and last-birth<=110 else None
 
 
+def apply_reviewed_genders(folder, reviewed):
+    """Fill missing demographics only; leave ratings, identities and flags intact."""
+    h=y.h
+    filled=0
+    for file in [folder/'players.json',folder/'era_starts.json',*sorted((folder/'snapshots').glob('*.json'))]:
+        if not file.exists():continue
+        payload=h.read(file)
+        rows=payload if isinstance(payload,list) else payload.get('players',[])
+        changed=False
+        for player in rows:
+            if not isinstance(player,dict):continue
+            record=reviewed.get(player.get('name'),{})
+            if not player.get('gender') and record.get('gender') in ('male','female'):
+                player.update(gender=record['gender'],historical_gender_source=record['source'])
+                changed=True
+                filled+=file.name=='players.json'
+        if changed:h.write(file,payload)
+    return filled
+
+
 def main():
     h=y.h
+    reviewed=h.read(h.ROOT/'scripts/chess/reviewed_player_demographics.json')
     db_path=h.BASE/'cache/fide_ids/identity_index.sqlite'
     db=sqlite3.connect(db_path.resolve().as_uri()+'?mode=ro',uri=True) if db_path.exists() else None
     matched=h.read(h.OUT/'matched_players.json')
@@ -26,6 +47,7 @@ def main():
     evidence={};summary={}
     for pool in y.POOLS:
         folder=h.ROOT/'Chess/data'/pool
+        filled=apply_reviewed_genders(folder,reviewed)
         players=h.read(folder/'players.json');first={}
         for row in h.read(folder/'era_starts.json'):
             first[row['id']]=min(first.get(row['id'],9999),int(row['era']))
@@ -51,6 +73,11 @@ def main():
                 if len(set(births))==1:
                     candidates.add(int(births[0]));sources.append(profile.get('source',''))
             last=int(player['last_game'][:4])
+            review=reviewed.get(player['name'],{})
+            # Explicitly reviewed identities supersede an automatic namesake
+            # link. The career plausibility check below still applies.
+            if review.get('birth_year'):
+                candidates={review['birth_year']};sources=[review.get('birth_source',review['source'])]
             birth=choose_birth(candidates,first.get(player['id'],last),last)
             if birth:
                 output[str(player['id'])]=birth
@@ -58,7 +85,7 @@ def main():
             elif candidates:held.append(dict(name=player['name'],candidate_years=sorted(candidates)))
         h.write(folder/'birth_years.json',output)
         summary[pool]=dict(players=len(players),birth_years=len(output),held=held)
-        print(f'{pool}: birth years for {len(output)}/{len(players)} players; {len(held)} conflicting or implausible records held.')
+        print(f'{pool}: birth years for {len(output)}/{len(players)} players; {len(held)} conflicting or implausible records held; {filled} missing gender fields filled.')
     h.write(y.OUT/'birth_year_evidence.json',evidence)
     h.write(y.OUT/'birth_year_summary.json',summary)
     if db:db.close()
