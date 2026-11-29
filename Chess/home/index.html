@@ -518,22 +518,6 @@ body,
       </button>
     </div>
 
-    <div class="go-meta-summary" style="padding:0 16px 20px; text-align:center;">
-      <div class="go-source-summary">
-        <p class="source-group-title">Game data</p>
-        <ul class="source-list">
-          <li><a href="https://ajedrezdata.com/" target="_blank" rel="noopener">Ajedrez Data</a> — games before 2020.</li>
-          <li><a href="https://www.pgnmentor.com/files.html" target="_blank" rel="noopener">PGN Mentor</a> — fills gaps in historical game coverage.</li>
-          <li><a href="https://database.lichess.org/#broadcasts" target="_blank" rel="noopener">Lichess broadcasts</a> — games from 2020 onwards.</li>
-        </ul>
-        <p class="source-group-title">Player metadata</p>
-        <ul class="source-list">
-          <li><a href="https://ratings.fide.com/" target="_blank" rel="noopener">FIDE</a></li>
-          <li><a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a></li>
-          <li><a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a></li>
-        </ul>
-      </div>
-    </div>
     <div id="compare-modal">
       <div>
         <div class="compare-modal-header">
@@ -558,17 +542,28 @@ body,
     <button class="data-sources-close" aria-label="Close data sources" autofocus>×</button>
   </form>
   <h2 id="data-sources-title">Data sources</h2>
-  <div id="data-sources-content"></div>
+  <div id="data-sources-content">
+      <div class="go-source-summary">
+        <p class="source-group-title">Game data</p>
+        <ul class="source-list">
+          <li><a href="https://ajedrezdata.com/" target="_blank" rel="noopener">Ajedrez Data</a> — games before 2020.</li>
+          <li><a href="https://www.pgnmentor.com/files.html" target="_blank" rel="noopener">PGN Mentor</a> — fills gaps in historical game coverage.</li>
+          <li><a href="https://database.lichess.org/#broadcasts" target="_blank" rel="noopener">Lichess broadcasts</a> — games from 2020 onwards.</li>
+        </ul>
+        <p class="source-group-title">Player metadata</p>
+        <ul class="source-list">
+          <li><a href="https://ratings.fide.com/" target="_blank" rel="noopener">FIDE</a></li>
+          <li><a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a></li>
+          <li><a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a></li>
+        </ul>
+      </div>
+  </div>
 </dialog>
 
 <script>
 (() => {
   const dialog = document.getElementById('data-sources-dialog');
   const trigger = document.getElementById('data-sources-open');
-  // Reuse the footer credit so both locations always show the same sources.
-  document.getElementById('data-sources-content').append(
-    document.querySelector('.go-source-summary').cloneNode(true)
-  );
   trigger.addEventListener('click', () => dialog.showModal());
   dialog.addEventListener('close', () => trigger.focus());
 })();
