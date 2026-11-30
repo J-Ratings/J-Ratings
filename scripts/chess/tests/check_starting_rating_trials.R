@@ -1,0 +1,13 @@
+suppressPackageStartupMessages(library(data.table))
+source('scripts/chess/two_pass_helpers.R',encoding='UTF-8')
+source('scripts/chess/starting_rating_trials.R',encoding='UTF-8')
+reference <- data.table(month=format(seq(as.Date('1919-01-01'),as.Date('1921-12-01'),by='month'),'%Y-%m'),top_100_mean=rep(c(2500,2800,2900),each=12))
+baseline <- data.table(name=c('later','anchor','old','performance','protected','NN'),first_recorded_game=c('1921-01-01','1920-01-01','1919-06-01',rep('1921-01-01',3)),performance_rating=c(2500,2500,2500,2700,2450,2000),start_basis=c(rep('2500_fallback',3),'performance','safeguard','NN'))
+evidence <- data.table(name=rep('later',5),opponent_rating=2500,score=0)
+result <- chess_trial_starts(baseline,evidence,reference)$audit
+stopifnot(identical(result$top100_start,c(2200,2500,2500,2700,2450,2000)),result$early_results_start[1]<2500,result$early_results_start[1]>1700,all(result$early_results_start[-1]==baseline$performance_rating[-1]))
+h <- data.table(White='A',Black='B',Date=as.Date('2000-01-02'),Seq=1:2,Rw_After=c(2600,2550),Rb_After=c(2400,2450))
+s <- chess_trial_history_summary(h,'A')
+stopifnot(s$updates$rating==2550,s$peaks$peak==2600)
+invisible(parse('scripts/chess/run_starting_rating_trials.R',encoding='UTF-8'))
+cat('Starting-rating trial checks passed.\n')

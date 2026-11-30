@@ -66,6 +66,20 @@ chess_start_window_preparation_matches <- function(saved, current) {
   # Only the rating-start method changed. All source preparation/identity code
   # and inputs must still match before reusing already validated games.
   method_files <- c("scripts/chess/two_pass_helpers.R", "scripts/chess/run_two_pass_rebuild.R")
+  # Prepared games remain valid when the ONLY legacy calculation edit is the
+  # approved K_NEW 40 -> 20 change. Check the reconstructed file's exact hash;
+  # any parsing, classification or other calculation edits still invalidate it.
+  calculation <- "scripts/chess/legacy/Chess Ratings - Calculation.R"
+  if (!identical(unname(saved$code[calculation]),unname(current$code[calculation]))) {
+    raw <- readBin(calculation,'raw',n=file.info(calculation)$size)
+    text <- rawToChar(raw)
+    if (length(gregexpr('K_NEW    <- 20',text,fixed=TRUE)[[1]])==1L && grepl('K_NEW    <- 20',text,fixed=TRUE)) {
+      previous <- sub('K_NEW    <- 20','K_NEW    <- 40',text,fixed=TRUE)
+      temp <- tempfile(fileext='.R');on.exit(unlink(temp),add=TRUE)
+      writeBin(charToRaw(previous),temp)
+      if (identical(unname(tools::md5sum(temp)),unname(saved$code[calculation]))) method_files <- c(method_files,calculation)
+    }
+  }
   # Older receipts sorted import filenames using the R session's locale.
   # Compare the exact file/hash pairs in a locale-independent order.
   for (which in c('saved','current')) {

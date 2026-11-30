@@ -36,7 +36,7 @@ local({
       work <- file.path(base, "rebuilds", identity_policy$rebuild_work)
     }
     preparation_work <- work
-    work <- file.path(preparation_work, "top20_start_window_3y_v1")
+    work <- file.path(preparation_work, "top20_start_window_3y_k20_v1")
     staged <- file.path(work, "outputs")
     dir.create(staged, recursive = TRUE, showWarnings = FALSE)
     log <- file.path(work, paste0("run_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".log"))
@@ -44,6 +44,7 @@ local({
     on.exit(sink(), add = TRUE)
     cat("Full Chess two-pass rebuild. Log:", log, "\n")
     cat("All source PGNs; existing name/eligibility rules; pass 1 starts at 2500.\n")
+    cat("Base K is 20 from debut in BOTH passes; opponent credibility weighting is unchanged.\n")
     cat("Pass 2: original first-50 estimates; three-year check only for original top-20 debuts, downward only.\n")
     cat("Opponents need 50 prior games; at least 25 qualifying results, otherwise start at 2500.\n")
     cat("Unqualified players retain 2500. Each pool has independent starting estimates.\n")
@@ -94,6 +95,10 @@ local({
       return(invisible(NULL))
     }
     prepared <- readRDS(prepared_path)
+    # Historical preparation cached K_NEW=40, but game preparation is reused
+    # only after its receipt passes the exact K-only compatibility check.
+    if (!identical(as.numeric(prepared$settings$K_NORMAL),20)) stop("Expected normal base K=20.")
+    prepared$settings$K_NEW <- 20
     expected_policy <- if (is.null(identity_policy)) NULL else list(id = identity_policy$policy_id, checksum = identity_policy$checksum)
     if (!identical(prepared$identity_policy, expected_policy)) stop("Prepared data uses a different identity policy.")
     if (!is.null(identity_policy)) {

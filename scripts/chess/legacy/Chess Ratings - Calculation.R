@@ -48,7 +48,7 @@ RUN_END_DATE   <- as.Date("2026-12-31")
 # Settings
 # -----------------------------
 K_NORMAL <- 20
-K_NEW    <- 40
+K_NEW    <- 20
 K_NEW_GAMES <- 100L
 START_R  <- 2500
 
