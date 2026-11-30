@@ -34,9 +34,11 @@ source('scripts/chess/two_pass_helpers.R')
 receipt <- chess_rebuild_fingerprint(base)
 saveRDS(receipt,file.path(work,"preparation_receipt.rds"))
 sys.source("scripts/chess/run_two_pass_rebuild.R",envir=new.env(),keep.source=FALSE)
-work <- file.path(work,'top20_start_window_3y_v1')
+work <- file.path(work,'top20_start_window_3y_k20_start2450_perf40_v1')
 checkpoint<-readRDS(file.path(base,"Elo/checkpoint_latest_chess.rds"))
-stopifnot(checkpoint$method_version=="chess_two_pass_perf50_nn2000_v1",length(checkpoint$categories)==4L,
+stopifnot(checkpoint$method_version=="chess_two_pass_perf40_start2450_nn2000_v1",length(checkpoint$categories)==4L,
+ checkpoint$settings$START_R==2450,checkpoint$settings$K_NEW==20,
+ checkpoint$retro_start_settings$first_games==40L,checkpoint$retro_start_settings$fallback==2450,
  checkpoint$retro_start_settings$max_elapsed_years==3L,
  readRDS(file.path(work,"previous_live_outputs/checkpoint_latest_chess.rds"))$method_version=="old",
  readLines(file.path(base,"Elo/original_extra.txt"))=="preserve this file")

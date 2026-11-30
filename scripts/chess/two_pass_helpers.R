@@ -34,7 +34,7 @@ chess_rebuild_fingerprint <- function(base, policy_path = NULL) {
     identity_policy = if (is.null(policy_path)) NULL else unname(tools::md5sum(policy_path)), imports=imports)
 }
 
-chess_performance_rating <- function(opponents, scores, fallback = 2500) {
+chess_performance_rating <- function(opponents, scores, fallback = 2450) {
   ok <- is.finite(opponents) & is.finite(scores)
   opponents <- opponents[ok]; scores <- scores[ok]
   n <- length(scores)
@@ -66,18 +66,25 @@ chess_start_window_preparation_matches <- function(saved, current) {
   # Only the rating-start method changed. All source preparation/identity code
   # and inputs must still match before reusing already validated games.
   method_files <- c("scripts/chess/two_pass_helpers.R", "scripts/chess/run_two_pass_rebuild.R")
-  # Prepared games remain valid when the ONLY legacy calculation edit is the
-  # approved K_NEW 40 -> 20 change. Check the reconstructed file's exact hash;
-  # any parsing, classification or other calculation edits still invalidate it.
+  # Only approved rating defaults and checkpoint-version acceptance changed.
+  # Reconstruct exact earlier calculation hashes; other calculation/parser edits
+  # must still invalidate prepared games. Preparation and rating passes have
+  # separate receipts: no old rating pass is reused for the new model.
   calculation <- "scripts/chess/legacy/Chess Ratings - Calculation.R"
   if (!identical(unname(saved$code[calculation]),unname(current$code[calculation]))) {
     raw <- readBin(calculation,'raw',n=file.info(calculation)$size)
     text <- rawToChar(raw)
-    if (length(gregexpr('K_NEW    <- 20',text,fixed=TRUE)[[1]])==1L && grepl('K_NEW    <- 20',text,fixed=TRUE)) {
-      previous <- sub('K_NEW    <- 20','K_NEW    <- 40',text,fixed=TRUE)
+    if (grepl('K_NEW    <- 20',text,fixed=TRUE)) {
+      previous <- sub('START_R  <- 2450','START_R  <- 2500',text,fixed=TRUE)
+      previous <- sub('chess_one_pass_opp_weight_start2450_nn2000_v1','chess_one_pass_opp_weight_start2500_nn2000_v1',previous,fixed=TRUE)
+      previous <- sub(', "chess_two_pass_perf40_start2450_nn2000_v1", "chess_two_pass_perf40_start2450_identities_nn2000_cleanup_v1"','',previous,fixed=TRUE)
       temp <- tempfile(fileext='.R');on.exit(unlink(temp),add=TRUE)
       writeBin(charToRaw(previous),temp)
-      if (identical(unname(tools::md5sum(temp)),unname(saved$code[calculation]))) method_files <- c(method_files,calculation)
+      hashes <- unname(tools::md5sum(temp))
+      previous <- sub('K_NEW    <- 20','K_NEW    <- 40',previous,fixed=TRUE)
+      writeBin(charToRaw(previous),temp)
+      hashes <- c(hashes,unname(tools::md5sum(temp)))
+      if (unname(saved$code[calculation]) %in% hashes) method_files <- c(method_files,calculation)
     }
   }
   # Older receipts sorted import filenames using the R session's locale.
@@ -97,7 +104,7 @@ chess_start_window_preparation_matches <- function(saved, current) {
   identical(saved, current)
 }
 
-chess_first_games_evidence <- function(history, n_games = 50L, min_opp_games = 50L, first_dates = NULL, max_years = 3L) {
+chess_first_games_evidence <- function(history, n_games = 40L, min_opp_games = 50L, first_dates = NULL, max_years = 3L) {
   h <- data.table::as.data.table(history)
   if (is.null(first_dates)) first_dates <- chess_first_play_dates(h)
   evidence <- data.table::rbindlist(list(
@@ -113,7 +120,7 @@ chess_first_games_evidence <- function(history, n_games = 50L, min_opp_games = 5
   evidence[game_date >= first_date & game_date < window_end]
 }
 
-chess_retro_starts <- function(evidence, players, min_valid = 25L, fallback = 2500) {
+chess_retro_starts <- function(evidence, players, min_valid = 25L, fallback = 2450) {
   evidence <- data.table::as.data.table(evidence)
   evidence <- evidence[is.finite(opponent_rating) & is.finite(score) & !chess_is_nn(name)]
   estimates <- evidence[, .(qualifying_results = .N,
@@ -122,7 +129,7 @@ chess_retro_starts <- function(evidence, players, min_valid = 25L, fallback = 25
   audit <- merge(audit, estimates, by = "name", all.x = TRUE, sort = FALSE)
   audit[is.na(qualifying_results), qualifying_results := 0L]
   audit[is.na(performance_rating), performance_rating := fallback]
-  audit[, start_basis := ifelse(qualifying_results >= min_valid, "first_50_within_3_years_performance", "2500_fallback")]
+  audit[, start_basis := ifelse(qualifying_results >= min_valid, "first_40_within_3_years_performance", paste0(fallback,"_fallback"))]
   audit[chess_is_nn(name), `:=`(performance_rating = 2000, start_basis = "fixed_anonymous_2000")]
   list(map = setNames(audit$performance_rating, audit$name), audit = audit)
 }
@@ -174,7 +181,7 @@ chess_targeted_starts <- function(original, window, top20) {
   audit[safeguard_applied == TRUE, `:=`(performance_rating = window_performance_rating,
     start_basis = "top20_debut_3_year_downward_safeguard")]
   audit[!safeguard_applied & qualifying_results >= 25L & !chess_is_nn(name),
-    start_basis := "original_first_50_performance"]
+    start_basis := "original_first_40_performance"]
   list(map = setNames(audit$performance_rating, audit$name), audit = audit)
 }
 

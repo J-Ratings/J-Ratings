@@ -23,6 +23,6 @@ stopifnot(identical(second$state,result$state))
 h<-as.data.table(result$history);h[,`:=`(Gw_Before=0L,Gb_Before=100L)]
 stopifnot(nrow(chess_first_games_evidence(h))==0L)
 starts<-chess_retro_starts(data.table(name="NN",opponent_rating=3000,score=1),c("NN","Human"))
-stopifnot(starts$map[['NN']]==2000,starts$map[['Human']]==2500)
+stopifnot(starts$map[['NN']]==2000,starts$map[['Human']]==2450,result$history$WhiteStartRating[1]==2450)
 invisible(parse("scripts/chess/legacy/Chess Ratings - Write json.R",encoding="UTF-8"))
 cat("PASS: pre-1950 eligibility boundaries; fixed NN in both colours and resumed states; NN excluded from performance starts; export syntax.\n")

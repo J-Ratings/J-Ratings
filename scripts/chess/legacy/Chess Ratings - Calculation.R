@@ -50,7 +50,7 @@ RUN_END_DATE   <- as.Date("2026-12-31")
 K_NORMAL <- 20
 K_NEW    <- 20
 K_NEW_GAMES <- 100L
-START_R  <- 2500
+START_R  <- 2450
 
 # TRUE  = ignore checkpoint, rebuild all ratings from scratch, overwrite outputs
 # FALSE = load checkpoint and process only new games
@@ -64,7 +64,7 @@ OPP_WEIGHT_GAMES <- 50L
 OPP_WEIGHT_FLOOR <- 0.05
 OPP_WEIGHT_MODE  <- "linear"  # "linear" recommended; "sqrt" is more forgiving
 
-METHOD_VERSION <- "chess_one_pass_opp_weight_start2500_nn2000_v1"
+METHOD_VERSION <- "chess_one_pass_opp_weight_start2450_nn2000_v1"
 
 # -----------------------------
 # Paths
@@ -1610,7 +1610,7 @@ if (!FULL_REBUILD) {
   if (!identical(existing_checkpoint$fixed_opponents, list(NN = 2000))) {
     stop("Saved ratings predate the fixed NN=2000 policy. Complete the validated two-pass rebuild before monthly updates.")
   }
-  if (existing_checkpoint$method_version %in% c("chess_two_pass_perf50_nn2000_v1", "chess_two_pass_perf50_identities_nn2000_v1", "chess_two_pass_perf50_identities_nn2000_cleanup_v1")) {
+  if (existing_checkpoint$method_version %in% c("chess_two_pass_perf50_nn2000_v1", "chess_two_pass_perf50_identities_nn2000_v1", "chess_two_pass_perf50_identities_nn2000_cleanup_v1", "chess_two_pass_perf40_start2450_nn2000_v1", "chess_two_pass_perf40_start2450_identities_nn2000_cleanup_v1")) {
     METHOD_VERSION <- existing_checkpoint$method_version
   }
   expected_policy <- if (is.null(identity_policy)) NULL else list(id = identity_policy$policy_id, checksum = identity_policy$checksum)

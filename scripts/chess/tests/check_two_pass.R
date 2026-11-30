@@ -15,13 +15,14 @@ stopifnot(chess_performance_rating(rep(2500,25),rep(.5,25)) == 2500,
           chess_performance_rating(rep(2500,25),rep(0,25)) == 1700)
 evidence <- data.table(name=c(rep("A",25),rep("B",24)),opponent_rating=2500,score=1)
 starts <- chess_retro_starts(evidence,c("A","B","C"))
-stopifnot(starts$map[['A']]==3300,starts$map[['B']]==2500,starts$map[['C']]==2500)
+stopifnot(starts$map[['A']]==3300,starts$map[['B']]==2450,starts$map[['C']]==2450)
 empty <- chess_retro_starts(evidence[0],c("A","B"))
-stopifnot(all(empty$map==2500))
-boundary <- data.table(Date=as.Date("2000-01-01"),White="A",Black="B",Gw_Before=c(0,49,50,2),Gb_Before=c(50,50,50,49),
+stopifnot(all(empty$map==2450))
+boundary <- data.table(Date=as.Date("2000-01-01"),White="A",Black="B",Gw_Before=c(0,39,40,2),Gb_Before=c(50,50,50,49),
   Rw_Before=2500,Rb_Before=2600,WhiteScore=.5,BlackScore=.5)
 stopifnot(nrow(chess_first_games_evidence(boundary))==2L)
-cat("PASS: performance solving, draws, perfect scores, fallback and first-50/opponent eligibility.\n")
+stopifnot(formals(chess_first_games_evidence)$n_games==40L,env$START_R==2450,env$K_NEW==20,env$K_NORMAL==20)
+cat("PASS: performance solving, draws, perfect scores, 2450 fallback and first-40/opponent eligibility.\n")
 
 window <- data.table(Date=as.Date(c('2000-02-29','2003-02-27','2003-02-28','2004-01-01')),
  White='Young',Black='Established',Gw_Before=0:3,Gb_Before=100:103,
@@ -35,14 +36,14 @@ late <- data.table(Date=as.Date(c('1976-07-01',rep('1983-07-01',27))),
  White='Novikov-like',Black='Established',Gw_Before=0:27,Gb_Before=100:127,
  Rw_Before=2500,Rb_Before=2700,WhiteScore=1,BlackScore=0)
 start <- chess_retro_starts(chess_first_games_evidence(late),c('Novikov-like'))
-stopifnot(start$audit$qualifying_results==1L,start$map[['Novikov-like']]==2500)
+stopifnot(start$audit$qualifying_results==1L,start$map[['Novikov-like']]==2450)
 dense <- copy(late);dense[,Date:=as.Date('1976-07-01')+seq_len(.N)]
 stopifnot(chess_retro_starts(chess_first_games_evidence(dense),'Novikov-like')$map[['Novikov-like']]>2500)
 original <- chess_retro_starts(data.table(name=rep(c('High','Ordinary','Low'),each=25),
  opponent_rating=rep(c(2800,2600,2300),each=25),score=.5),c('High','Ordinary','Low'))
 restricted <- chess_retro_starts(data.table(name=character(),opponent_rating=numeric(),score=numeric()),c('High','Ordinary','Low'))
 targeted <- chess_targeted_starts(original,restricted,data.table(name=c('High','Low'),debut_rank=c(3L,10L)))
-stopifnot(targeted$map[['High']]==2500,targeted$map[['Ordinary']]==2600,targeted$map[['Low']]==2300,
+stopifnot(targeted$map[['High']]==2450,targeted$map[['Ordinary']]==2600,targeted$map[['Low']]==2300,
  all(targeted$map<=original$map),sum(targeted$audit$safeguard_applied)==1L)
 cat('PASS: safeguard targets high debuts only, preserves ordinary starts and never increases a start.\n')
 

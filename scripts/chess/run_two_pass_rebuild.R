@@ -36,18 +36,18 @@ local({
       work <- file.path(base, "rebuilds", identity_policy$rebuild_work)
     }
     preparation_work <- work
-    work <- file.path(preparation_work, "top20_start_window_3y_k20_v1")
+    work <- file.path(preparation_work, "top20_start_window_3y_k20_start2450_perf40_v1")
     staged <- file.path(work, "outputs")
     dir.create(staged, recursive = TRUE, showWarnings = FALSE)
     log <- file.path(work, paste0("run_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".log"))
     sink(log, split = TRUE)
     on.exit(sink(), add = TRUE)
     cat("Full Chess two-pass rebuild. Log:", log, "\n")
-    cat("All source PGNs; existing name/eligibility rules; pass 1 starts at 2500.\n")
+    cat("All source PGNs; existing name/eligibility rules; pass 1 starts at 2450.\n")
     cat("Base K is 20 from debut in BOTH passes; opponent credibility weighting is unchanged.\n")
-    cat("Pass 2: original first-50 estimates; three-year check only for original top-20 debuts, downward only.\n")
-    cat("Opponents need 50 prior games; at least 25 qualifying results, otherwise start at 2500.\n")
-    cat("Unqualified players retain 2500. Each pool has independent starting estimates.\n")
+    cat("Pass 2: first-40 estimates; three-year check only for original top-20 debuts, downward only.\n")
+    cat("Opponents need 50 prior games; at least 25 qualifying results, otherwise start at 2450.\n")
+    cat("Unqualified players retain 2450. Each pool has independent starting estimates.\n")
     cat("NN is fixed at 2000 in both passes and is excluded from performance estimation.\n")
     baseline_work <- preparation_work
     if (!is.null(identity_policy$start_rank_baseline_work)) {
@@ -95,10 +95,11 @@ local({
       return(invisible(NULL))
     }
     prepared <- readRDS(prepared_path)
-    # Historical preparation cached K_NEW=40, but game preparation is reused
-    # only after its receipt passes the exact K-only compatibility check.
+    # Cached game preparation may contain earlier rating defaults; reuse it
+    # only after the exact rating-default compatibility check above passes.
     if (!identical(as.numeric(prepared$settings$K_NORMAL),20)) stop("Expected normal base K=20.")
     prepared$settings$K_NEW <- 20
+    prepared$settings$START_R <- 2450
     expected_policy <- if (is.null(identity_policy)) NULL else list(id = identity_policy$policy_id, checksum = identity_policy$checksum)
     if (!identical(prepared$identity_policy, expected_policy)) stop("Prepared data uses a different identity policy.")
     if (!is.null(identity_policy)) {
@@ -192,14 +193,14 @@ local({
       rm(h, pass1, pass2, starts, g)
       gc(verbose = FALSE)
     }
-    checkpoint <- list(method_version = if (is.null(identity_policy)) "chess_two_pass_perf50_nn2000_v1" else "chess_two_pass_perf50_identities_nn2000_cleanup_v1",
+    checkpoint <- list(method_version = if (is.null(identity_policy)) "chess_two_pass_perf40_start2450_nn2000_v1" else "chess_two_pass_perf40_start2450_identities_nn2000_cleanup_v1",
       saved_at = Sys.time(), updated_to = max(as.Date(games$Date)),
       run_start_date = prepared$run_start_date, run_end_date = prepared$run_end_date,
       settings = prepared$settings, categories = states,
-      retro_start_settings = list(first_games = 50L, min_opponent_games = 50L, min_qualifying_results = 25L,
-        max_elapsed_years = 3L, window_end_exclusive = TRUE, start_policy_version = "top20_debut_within3y_downward_v1",
+      retro_start_settings = list(first_games = 40L, min_opponent_games = 50L, min_qualifying_results = 25L,
+        max_elapsed_years = 3L, window_end_exclusive = TRUE, start_policy_version = "perf40_start2450_top20_debut_within3y_downward_v1",
         target = "original_two_pass_top20_debut_including_ties", downward_only = TRUE,
-        fallback = 2500, performance_bounds = c(0, 6000), incremental_new_players = "2500 until next historical rebuild"))
+        fallback = 2450, performance_bounds = c(0, 6000), incremental_new_players = "2450 until next historical rebuild"))
     if (!is.null(expected_policy)) checkpoint$identity_policy <- expected_policy
     if (!is.null(prepared$cleanup_policy)) {
       checkpoint$cleanup_policy <- prepared$cleanup_policy
