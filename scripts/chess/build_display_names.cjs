@@ -17,13 +17,14 @@ if (fs.existsSync(draftPath)) {
   }
 }
 const profiles = new Map();
+const chineseIds = new Set(policy.identities.filter(row => row.federation === 'CHN').map(row => row.player_id));
 for (const row of policy.identities) {
   const repaired = approvedNames.get(row.canonical_name) || repairs[row.canonical_name]?.name;
   const normalise = value => value.normalize('NFKD').replace(/[\u0300-\u036f\d]/g, '').toLowerCase().trim();
   const family = repaired?.split(',')[0];
   const preserveFamilyFirst = repaired && !row.canonical_name.includes(',') && normalise(row.canonical_name).startsWith(normalise(family)+' ');
   profiles.set(row.player_id, {name: row.canonical_name, player_id: row.player_id, display_name: repaired,
-    preserve_family_first: Boolean(preserveFamilyFirst)});
+    preserve_family_first: Boolean(preserveFamilyFirst || (chineseIds.has(row.player_id) && (repaired || row.canonical_name).includes(',')))});
 }
 // This catalogue is data already used by the identity resolver, including
 // historical federation codes. Do not infer nationality from name spelling.

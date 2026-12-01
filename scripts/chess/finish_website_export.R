@@ -10,6 +10,7 @@ local({
   run("python", "scripts/chess/historical_player_metadata.py")
   run("python", "scripts/chess/extend_historical_activity.py")
   run("python", "scripts/chess/yearly_player_countries.py", "--cached-apply")
+  run("python", "scripts/chess/apply_german_flag_display.py")
   run("python", "scripts/chess/export_birth_years.py")
   run("node", "scripts/chess/build_display_names.cjs")
   run("python", "scripts/chess/compact_website_data.py")

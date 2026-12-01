@@ -24,7 +24,8 @@
     ['M.Amin Tabatabaei', 'Amin Tabatabaei'],
     ['Vidit, Santosh Gujrathi', 'Vidit Gujrathi'],
     ['Adhiban, B', 'B. Adhiban'],
-    ['Sethuraman, S P', 'S. P. Sethuraman']
+    ['Sethuraman, S P', 'S. P. Sethuraman'],
+    ['Yi Wei', 'Wei Yi']
   ]);
   function fullName(value) {
     const name = String(value ?? '').trim();
@@ -78,8 +79,8 @@
     const countryCodes = new Set(codes);
     const rows = profiles.map(profile => {
       const forms = nameForms(profile.display_name || profile.name, countryCodes);
-      if (profile.display_name && (profile.preserve_family_first || familyFirst.has(profile.name.replace(/\d+/g, '')))) {
-        const match = profile.display_name.match(/^([^,]+),\s*([^,]+)$/);
+      if (profile.preserve_family_first || familyFirst.has(profile.name.replace(/\d+/g, ''))) {
+        const match = (profile.display_name || profile.name).match(/^([^,]+),\s*([^,]+)$/);
         if (match) forms.short = forms.full = forms.original = `${match[1].trim()} ${match[2].trim()}`;
       }
       return {...profile, ...forms};
@@ -117,6 +118,8 @@
   }
   function displayName(value) {
     const name = String(value ?? '').trim();
+    // Explicit name-order exceptions take precedence over generated labels.
+    if (familyFirst.has(name) || overrides.has(name)) return fullName(name);
     const labels = root.ChessNameLabels;
     return labels && Object.hasOwn(labels, name) ? labels[name] : fullName(name);
   }

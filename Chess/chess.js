@@ -12,6 +12,13 @@
     try { return new Intl.DisplayNames(['en'], {type:'region'}).of(code.toUpperCase()) || code.toUpperCase(); }
     catch (_) { return code.toUpperCase(); }
   }
+  function displayFlag(flag, date) {
+    const year = Number(String(date || '').slice(0,4));
+    if (!Number.isFinite(year) || !year || !['de','wd-q43287','wd-q27306','wd-q153015','wd-q16957'].includes(flag)) return flag;
+    if (flag === 'wd-q27306' && year < 1871) return flag;
+    if (flag === 'wd-q16957' && year >= 1949 && year <= 1990) return flag;
+    return year >= 1871 && year <= 1918 ? 'wd-q43287' : 'de';
+  }
   function genderCell(value) {
     const cell = document.createElement('td');
     cell.className = 'gender-cell';
@@ -79,7 +86,7 @@
     }
     return out.sort((a,b)=>a.x.localeCompare(b.x) || (a.y===null)-(b.y===null));
   }
-  window.ChessUI = {pool, ratingPeriods, loadRatingAsOf, inactivityEnd, displayName: ChessNames.displayName, countryLabel, genderCell,
+  window.ChessUI = {pool, ratingPeriods, loadRatingAsOf, inactivityEnd, displayName: ChessNames.displayName, countryLabel, genderCell, displayFlag,
     flagURL: code => new URL(`../flags/${encodeURIComponent(code)}.svg`, root).href,
     dataURL: path => new URL(`data/${pool}/${path}`, root).href};
   function carryPool(link) {

@@ -20,6 +20,14 @@ class YearlyCountries(unittest.TestCase):
         self.assertEqual(y.british_display(exception,1930),exception)
         self.assertEqual(y.british_display(dict(flag='fr',country_label='France'),1920)['flag'],'fr')
 
+    def test_german_display_boundaries(self):
+        for flag in ('de','wd-q43287','wd-q27306','wd-q153015'):
+            for year,expected in [(1860,'de'),(1871,'wd-q43287'),(1918,'wd-q43287'),(1919,'de'),(1940,'de'),(2000,'de')]:
+                self.assertEqual(y.historical_state_display(dict(flag=flag,country_label='old'),year)['flag'], 'wd-q27306' if flag=='wd-q27306' and year<1871 else expected)
+        self.assertEqual(y.historical_state_display(dict(flag='wd-q16957'),1960)['flag'],'wd-q16957')
+        self.assertEqual(y.historical_state_display(dict(flag='wd-q16957'),1991)['flag'],'de')
+        self.assertEqual(y.historical_state_display(dict(flag='fr'),1900)['flag'],'fr')
+
     countries={qid:dict(id=qid,labels=dict(en=dict(value=label))) for qid,label in [('Q15180','Soviet Union'),('Q159','Russia'),('Q39','Switzerland')]}
 
     def test_separate_spells_for_one_country(self):

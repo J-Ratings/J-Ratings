@@ -40,8 +40,9 @@ tic("TOTAL SCRIPT")
 # -----------------------------
 # Date window (inclusive)+
 # -----------------------------
-RUN_START_DATE <- as.Date("1840-01-01")
-RUN_END_DATE   <- as.Date("2026-12-31")
+RUN_START_DATE <- as.Date(getOption("chess.prepare.start", "1840-01-01"))
+RUN_END_DATE   <- as.Date(getOption("chess.prepare.end", "2026-12-31"))
+if (is.null(prepare_only_dir) && (!is.null(getOption("chess.prepare.start")) || !is.null(getOption("chess.prepare.end")))) stop("Preparation-only date options cannot be used for incremental ratings.")
 
 
 # -----------------------------
@@ -76,6 +77,8 @@ if (!dir.exists(file.path(repo_dir, "Chess", "pipeline_data"))) {
 base_dir <- file.path(repo_dir, "Chess", "pipeline_data")
 source(file.path(repo_dir, "scripts", "chess", "broadcast_dates.R"), local = TRUE, encoding = "UTF-8")
 source(file.path(repo_dir, "scripts", "chess", "performance_helpers.R"), local = TRUE, encoding = "UTF-8")
+source(file.path(repo_dir, "scripts", "chess", "opening_clock_categories.R"), local = TRUE, encoding = "UTF-8")
+source(file.path(repo_dir, "scripts", "chess", "pgn_rounds.R"), local = TRUE, encoding = "UTF-8")
 source(file.path(repo_dir, "scripts", "chess", "rating_policy.R"), local = TRUE, encoding = "UTF-8")
 source(file.path(repo_dir, "scripts", "chess", "identity_helpers.R"), local = TRUE, encoding = "UTF-8")
 identity_policy <- chess_load_identity_policy(base_dir)
@@ -349,6 +352,7 @@ run_elo_checkpoint_category <- function(games_cat_dt,
     Seq = NA_integer_,  # filled later after appending/reading history
     Date = format(as.Date(h_Date), "%Y-%m-%d"),
     Event = h_Event,
+    Round = if ("Round" %in% names(games_cat_dt)) as.character(games_cat_dt$Round) else rep("",nG),
     Category = h_Category,
     White = h_White,
     Black = h_Black,
@@ -412,7 +416,7 @@ run_elo_checkpoint_category <- function(games_cat_dt,
 elo_gate_by_date <- function(d) {
   y <- year(d)
   
-  if (y < 1970) return(NA_real_)   # no gate before 1970 (matches your existing logic)
+  if (as.Date(d) < as.Date("1971-07-01")) return(NA_real_) # Published FIDE lists begin July 1971.
   if (y <= 1989) return(2300)
   if (y <= 1994) return(2350)
   if (y <= 1999) return(2400)
@@ -1613,6 +1617,8 @@ if (!FULL_REBUILD) {
   if (existing_checkpoint$method_version %in% c("chess_two_pass_perf50_nn2000_v1", "chess_two_pass_perf50_identities_nn2000_v1", "chess_two_pass_perf50_identities_nn2000_cleanup_v1", "chess_two_pass_perf40_start2450_nn2000_v1", "chess_two_pass_perf40_start2450_identities_nn2000_cleanup_v1")) {
     METHOD_VERSION <- existing_checkpoint$method_version
   }
+  if (!identical(existing_checkpoint$opening_clock_version,"opening_clocks_five_moves_v1")) stop("Opening-clock categories require preparation and a full two-pass rebuild before incremental updates.")
+  if (!identical(existing_checkpoint$import_filter_version, "published_elo_from_197107_v1")) stop("The published-Elo import cutoff changed. Run the historical recovery and full two-pass rebuild before incremental updates.")
   expected_policy <- if (is.null(identity_policy)) NULL else list(id = identity_policy$policy_id, checksum = identity_policy$checksum)
   if (!identical(existing_checkpoint$identity_policy, expected_policy)) {
     stop("Identity policy differs from the saved ratings. Use the prepared identity two-pass rebuild before monthly updates.")
@@ -1705,6 +1711,7 @@ if (length(missing_cols)) {
   dt[, White := unname(norm_map[White])]
   dt[, Black := unname(norm_map[Black])]
   
+  dt <- dt[!is.na(Date) & Date >= RUN_START_DATE & Date <= RUN_END_DATE]
   dt[, WhiteElo := chess_map_unique(WhiteElo, parse_numeric_elo, numeric(1))]
   dt[, BlackElo := chess_map_unique(BlackElo, parse_numeric_elo, numeric(1))]
   dt[, Result := str_trim(Result)]
@@ -1762,7 +1769,7 @@ cat("[LOAD READY RDS] rows =", nrow(games_clean),
 
 toc(log = TRUE)
 
-cutoff <- as.Date("1970-01-01")
+cutoff <- as.Date("1971-07-01")
 
 
 cat("games_clean rows (pre-filters):", nrow(games_clean), "\n")
@@ -1950,6 +1957,8 @@ dt[, Category :=
      )]
 
 
+dt <- chess_apply_opening_clocks(dt, base_dir, update=TRUE, audit_path=file.path(outputs_dir,"opening_clock_changes.csv"))
+dt <- chess_apply_pgn_rounds(dt,base_dir)
 dt[, c("AllowCluster", "ManualCategory") := NULL]
 games_clean <- as_tibble(dt)
 
@@ -1958,7 +1967,7 @@ toc(log = TRUE)
 
 tic("Post-category filters")
 
-cutoff <- as.Date("1970-01-01")
+cutoff <- as.Date("1971-07-01")
 
 games_clean <- games_clean %>%
   filter(Date >= RUN_START_DATE, Date <= RUN_END_DATE) %>%
@@ -2539,7 +2548,7 @@ data.table::setorder(dt_all, Category, Date, Event, White, Black, ResultCode, So
 
 if (!is.null(prepare_only_dir)) {
   keep <- c("Date", "Event", "Category", "White", "Black", "Result", "WhiteElo", "BlackElo",
-            "WhiteScore", "BlackScore", "GameKey", "ResultCode", "SourceFile")
+            "WhiteScore", "BlackScore", "GameKey", "ResultCode", "SourceFile", "Round")
   keep <- c(keep, intersect(c("IdentityOriginalWhite", "IdentityOriginalBlack", "IdentityOriginalGameKey"), names(dt_all)))
   prepared <- list(games = dt_all[, ..keep], manifest = pgn_manifest_this_run,
     settings = list(K_NORMAL = K_NORMAL, K_NEW = K_NEW, K_NEW_GAMES = K_NEW_GAMES,
@@ -2739,6 +2748,8 @@ if (!is.null(checkpoint$career_gap_settings)) {
   checkpoint_out$career_gap_settings <- checkpoint$career_gap_settings
   checkpoint_out$career_windows <- checkpoint$career_windows
 }
+checkpoint_out$opening_clock_version <- "opening_clocks_five_moves_v1"
+checkpoint_out$import_filter_version <- "published_elo_from_197107_v1"
 checkpoint_out$fixed_opponents <- list(NN = 2000)
 
 saveRDS(checkpoint_out, ckpt_file)

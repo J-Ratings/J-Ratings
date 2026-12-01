@@ -40,3 +40,17 @@ assert.equal(variants.rows[7].label,'James A Smith');
 assert.equal(variants.rows[9].label,'James B Smith');
 assert.equal(buildDisplayNames([{name:'Robert J Fischer',player_id:'natural'}],[]).rows[0].label,'Robert Fischer');
 console.log('Display-name safeguards passed.');
+
+const chinese = buildDisplayNames([
+ {name:'Wei, Yi',player_id:'wei',preserve_family_first:true},
+ {name:'Wang, Tianyi',player_id:'wang',preserve_family_first:true},
+ {name:'Liang, Awonder',player_id:'liang'},
+ {name:'Ding, Liren',player_id:'ding'}
+],[]);
+assert.deepEqual(chinese.rows.map(row=>row.label),['Wei Yi','Wang Tianyi','Awonder Liang','Ding Liren']);
+const vm = require('node:vm'), fs = require('node:fs');
+const context={window:{ChessNameLabels:{'Wei, Yi':'Yi Wei','Ding, Liren':'Liren Ding'}}};
+vm.runInNewContext(fs.readFileSync(require.resolve('../../../Chess/chess-names.js'),'utf8'),context);
+assert.equal(context.window.ChessNames.displayName('Wei, Yi'),'Wei Yi');
+assert.equal(context.window.ChessNames.displayName('Ding, Liren'),'Ding Liren');
+assert.equal(context.window.ChessNames.displayName('Yi Wei'),'Wei Yi');

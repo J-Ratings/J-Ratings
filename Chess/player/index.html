@@ -432,8 +432,8 @@ body,
 /* J-Ratings dark scrollbars: end */
 </style>
   <script src="../historical-countries.js"></script>
-  <script src="../chess-name-labels.js"></script>
-  <script src="../chess-names.js"></script>
+  <script src="../chess-name-labels.js?v=20261130"></script>
+  <script src="../chess-names.js?v=20261130"></script>
   <script src="../chess.js?v=periods-2"></script>
 </head>
 
@@ -735,7 +735,9 @@ for (const h of ['Date', 'Event', 'Black', 'Elo', 'White', 'Elo', 'Expected scor
     tr.appendChild(tdDelta);
     const tdEvent = document.createElement('td');
     tdEvent.className = 'event-cell';
-    const event = g.event || g.tournament || '';
+    const baseEvent = g.event || g.tournament || '';
+    const round = String(g.round || '').match(/^([1-9]\d{0,2})(?:\.[1-9]\d*)?$/);
+    const event = baseEvent + (baseEvent && baseEvent !== 'GoRatings' && round ? ` - Rd ${round[1]}` : '');
     if (g.eventUrl) {
       const link = document.createElement('a');
       link.href = g.eventUrl;

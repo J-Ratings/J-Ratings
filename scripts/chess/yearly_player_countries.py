@@ -17,6 +17,8 @@ from urllib.parse import urlencode, quote
 spec=importlib.util.spec_from_file_location('country',Path(__file__).with_name('resolve_historical_countries.py'))
 c=importlib.util.module_from_spec(spec);spec.loader.exec_module(c)
 h=c.h
+_german_spec=importlib.util.spec_from_file_location('german_display',Path(__file__).with_name('german_flag_display.py'))
+german=importlib.util.module_from_spec(_german_spec);_german_spec.loader.exec_module(german)
 OUT=h.BASE/'reference/yearly_countries'
 POOLS=('classical','rapid','blitz','freestyle')
 
@@ -150,8 +152,7 @@ def historical_state_display(fact,year):
     """
     if not fact.get('flag'):return fact
     flag,label=fact['flag'],fact.get('country_label','')
-    if flag=='de' and 1871<=year<=1918:
-        return {**fact,'flag':'wd-q43287','country_label':'German Empire'}
+    if flag in german.GERMAN_FLAGS:return german.german_display(fact,year)
     if fact.get('status')=='explicit_country_period' or fact.get('basis')=='reviewed_country_period':return fact
     replacement=None
     if flag in ('at','hu','cz') and 1804<=year<=1917:
@@ -367,6 +368,11 @@ def apply_evidence(results):
                 except ValueError:continue
                 report=results.get(row['name'],{})
                 fact=report.get('years',{}).get(str(year),{})
+                # Explicit user-reviewed corrections can supersede cached source periods.
+                overrides=[entry for entry in reviewed_by_name.get(row['name'],[])
+                    if entry.get('override_sourced_period') and entry['start']<=year<=entry['end']
+                    and (entry.get('scope')!='year_start' or 'era' in row)]
+                if len(overrides)==1:fact={}
                 if not fact.get('flag') or fact.get('status')!='explicit_country_period':
                     candidates=[entry for entry in reviewed_by_name.get(row['name'],[]) if entry['start']<=year<=entry['end']
                         and (entry.get('scope')!='year_start' or 'era' in row)]

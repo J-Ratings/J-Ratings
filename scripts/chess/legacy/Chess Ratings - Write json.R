@@ -462,12 +462,14 @@ for (k in seq_len(nrow(cats))) {
   # Output:
   # [{date, era, season, event, tournament, white, whiteElo, black, blackElo, result, delta}]
   # -----------------------------
+  if (!"Round" %in% names(gh_elig)) gh_elig[,Round:=""]
   gbase <- gh_elig[, .(
     seq        = seq,                      # NEW
     date       = Date,
     era        = as.character(era),
     season     = as.integer(era_year),
     tournament = as.character(tournament),
+    round = as.character(Round),
     white      = as.character(White),
     whiteElo   = as.numeric(Rw_Before),
     black      = as.character(Black),
@@ -481,7 +483,7 @@ for (k in seq_len(nrow(cats))) {
   
   gW <- gbase[, .(
     name = white,
-    seq, date, era, season, tournament,
+    seq, date, era, season, tournament, round,
     white, whiteElo, black, blackElo,
     result, GameKey,
     delta_num = whiteAfter - whiteElo,
@@ -489,7 +491,7 @@ for (k in seq_len(nrow(cats))) {
   )]
   gB <- gbase[, .(
     name = black,
-    seq, date, era, season, tournament,
+    seq, date, era, season, tournament, round,
     white, whiteElo, black, blackElo,
     result, GameKey,
     delta_num = blackAfter - blackElo,
@@ -518,6 +520,7 @@ for (k in seq_len(nrow(cats))) {
       era        = as.character(era),
       season     = as.integer(season),
       event      = as.character(tournament),
+      round      = as.character(round),
       tournament = as.character(tournament),
       white      = as.character(white),
       whiteElo   = as.integer(round(whiteElo)),

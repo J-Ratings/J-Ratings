@@ -31,7 +31,8 @@ chess_rebuild_fingerprint <- function(base, policy_path = NULL) {
   }
   list(sources = data.frame(file = basename(files), size = info$size, mtime = as.numeric(info$mtime)),
     code = tools::md5sum(code), caches = tools::md5sum(caches),
-    identity_policy = if (is.null(policy_path)) NULL else unname(tools::md5sum(policy_path)), imports=imports)
+    identity_policy = if (is.null(policy_path)) NULL else unname(tools::md5sum(policy_path)), imports=imports,
+    opening_clocks=if (file.exists(file.path(base,"cache/opening_clocks/manifest.json"))) unname(tools::md5sum(file.path(base,"cache/opening_clocks/manifest.json"))) else NULL)
 }
 
 chess_performance_rating <- function(opponents, scores, fallback = 2450) {

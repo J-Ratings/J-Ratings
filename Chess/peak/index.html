@@ -336,9 +336,9 @@ body,
 /* J-Ratings dark scrollbars: end */
 </style>
   <script src="../historical-countries.js"></script>
-  <script src="../chess-name-labels.js"></script>
-  <script src="../chess-names.js"></script>
-  <script src="../chess.js"></script>
+  <script src="../chess-name-labels.js?v=20261130"></script>
+  <script src="../chess-names.js?v=20261130"></script>
+  <script src="../chess.js?v=20261130"></script>
 <style>
 #players th.gender-cell, #players td.gender-cell {
   box-sizing:border-box; width:calc(7ch + 12px); min-width:0; max-width:calc(7ch + 12px);
@@ -790,7 +790,7 @@ async function load() {
       .map(d => ({
         id: String(d.id),
         name: ChessUI.displayName(d.name),
-        flag: d.flag || '',
+        flag: ChessUI.displayFlag(d.german_original_flag || d.flag || '', d.peak_date),
         gender: d.gender || '',
         peak: +d.peak,
         peak_date: d.peak_date || ''

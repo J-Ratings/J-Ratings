@@ -210,6 +210,8 @@ local({
       checkpoint$career_gap_settings <- prepared$career_gap_settings
       checkpoint$career_windows <- prepared$career_windows
     }
+    checkpoint$opening_clock_version <- "opening_clocks_five_moves_v1"
+    checkpoint$import_filter_version <- "published_elo_from_197107_v1"
     checkpoint$fixed_opponents <- list(NN = 2000)
     saveRDS(checkpoint, file.path(staged, "checkpoint_latest_chess.rds"))
     fwrite(prepared$manifest, file.path(staged, "processed_source_manifest.csv"))
