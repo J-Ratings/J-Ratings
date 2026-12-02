@@ -11,7 +11,7 @@ chess_apply_opening_clocks <- function(games,base,update=FALSE,audit_path=NULL) 
  manifest <- jsonlite::fromJSON(manifest_path,simplifyVector=FALSE)
  if (!identical(manifest$version,'opening_clocks_five_moves_v1')) stop('Unsupported opening-clock cache.')
  rows <- list()
- for (filename in names(manifest$files)) {
+ for (filename in intersect(names(manifest$files),unique(g$SourceFile))) {
   source_path <- file.path(base,'source',filename)
   entry <- manifest$files[[filename]]
   if (!file.exists(source_path) || file.info(source_path)$size!=entry$source$bytes || abs(as.numeric(file.info(source_path)$mtime)-entry$source$mtime)>.001) stop('Stale opening-clock cache for ',filename)

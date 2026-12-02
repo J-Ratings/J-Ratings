@@ -42,3 +42,15 @@ chess_peak_table <- function(gh) {
     peak_date = Date[which.max(Rating)][1], .groups = "drop"
   )
 }
+
+# Monthly broadcast files are authoritative for archive-month selection. Ajedrez
+# is already explicitly excluded from 2020 onward by the main import policy.
+chess_source_overlaps_window <- function(files,from,to) {
+  names<-basename(files)
+  monthly<-grepl('^lichess_db_broadcast_[0-9]{4}-[0-9]{2}\\.(pgn|rds)$',names)
+  keep<-rep(TRUE,length(files))
+  month<-sub('^lichess_db_broadcast_([0-9]{4}-[0-9]{2})\\.(pgn|rds)$','\\1',names)
+  keep[monthly]<-month[monthly]>=format(as.Date(from),'%Y-%m') & month[monthly]<=format(as.Date(to),'%Y-%m')
+  if(as.Date(from)>=as.Date('2020-01-01'))keep[grepl('ajedrez',names,ignore.case=TRUE)]<-FALSE
+  keep
+}

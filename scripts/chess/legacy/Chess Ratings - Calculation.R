@@ -34,8 +34,8 @@ options(stringsAsFactors = FALSE)
 # -----------------------------
 # Timing
 # -----------------------------
-tic.clearlog()
-tic("TOTAL SCRIPT")
+tictoc::tic.clearlog()
+tictoc::tic("TOTAL SCRIPT")
 
 # -----------------------------
 # Date window (inclusive)+
@@ -504,7 +504,7 @@ write_processed_source_manifest <- function(pgn_manifest, source_manifest_file, 
 }
 
 print_timing_summary <- function() {
-  timing_log <- tic.log(format = FALSE)
+  timing_log <- tictoc::tic.log(format = FALSE)
   
   if (!length(timing_log)) {
     cat("\nNo tictoc timings recorded.\n")
@@ -1303,7 +1303,8 @@ build_extracted_per_pgn <- function(pgn_files_input, extracted_dir) {
     y2 = map_int(yr, 2)
   ) %>%
     # Keep only those that overlap the requested window (fail-safe on NA)
-    filter(is.na(y1) | is.na(y2) | years_overlap(y1, y2, run_y1, run_y2))
+    filter(is.na(y1) | is.na(y2) | years_overlap(y1, y2, run_y1, run_y2)) %>%
+    filter(chess_source_overlaps_window(file,RUN_START_DATE,RUN_END_DATE))
   
   # -----------------------------
   # NEW: drop Lumbras files that overlap 2020+
@@ -1604,7 +1605,7 @@ rehydrate_all_rds <- function(rds_files_or_dir) {
 # -----------------------------
 # Select PGNs for this run
 # -----------------------------
-tic("Select PGNs for run")
+tictoc::tic("Select PGNs for run")
 
 if (!FULL_REBUILD) {
   if (!file.exists(ckpt_file)) {
@@ -1650,21 +1651,21 @@ pgn_manifest_this_run <- select_pgns_for_run(
 
 if (nrow(pgn_manifest_this_run) == 0) {
   cat("No new PGN files to process. Nothing to update.\n")
-  toc(log = TRUE)  # closes "Select PGNs for run"
-  toc(log = TRUE)  # closes "TOTAL SCRIPT"
+  tictoc::toc(log = TRUE)  # closes "Select PGNs for run"
+  tictoc::toc(log = TRUE)  # closes "TOTAL SCRIPT"
   print_timing_summary()
   beepr::beep(sound = 1)
   return(invisible(NULL))
 }
 
-toc(log = TRUE)
+tictoc::toc(log = TRUE)
 
 # -----------------------------
 # Schema check
 # Full rebuild checks all RDS.
 # Incremental only checks RDS files for the selected PGNs.
 # -----------------------------
-tic("Schema check")
+tictoc::tic("Schema check")
 
 if (FULL_REBUILD) {
   if (length(list.files(extracted_dir, pattern = "\\.rds$"))) ensure_rds_schema_v2(extracted_dir)
@@ -1672,20 +1673,20 @@ if (FULL_REBUILD) {
   cat("[SCHEMA] Incremental run: skipping full RDS schema scan.\n")
 }
 
-toc(log = TRUE)
+tictoc::toc(log = TRUE)
 
 cat("\n[REHYDRATE] build_extracted_per_pgn() starting...\n")
 
-tic("Build/load extracted RDS")
+tictoc::tic("Build/load extracted RDS")
 games_clean <- build_extracted_per_pgn(pgn_manifest_this_run$path, extracted_dir)
-toc(log = TRUE)
+tictoc::toc(log = TRUE)
 
 
 # At this point RDS files should already contain:
 # Date, CategoryText, WhiteScore, BlackScore, GameKey, DateExact
 # because build_extracted_per_pgn() now calls rehydrate_all_rds() before loading.
 
-tic("Ready RDS filtering")
+tictoc::tic("Ready RDS filtering")
 
 dt <- as.data.table(games_clean)
 
@@ -1711,7 +1712,11 @@ if (length(missing_cols)) {
   dt[, White := unname(norm_map[White])]
   dt[, Black := unname(norm_map[Black])]
   
-  dt <- dt[!is.na(Date) & Date >= RUN_START_DATE & Date <= RUN_END_DATE]
+  # Keep monthly archive records until month correction has run. A bad raw
+  # date must not exclude an otherwise eligible game before normalization.
+  monthly_source <- grepl("^lichess_db_broadcast_[0-9]{4}-[0-9]{2}\\.pgn$",dt$SourceFile)
+  keep_monthly <- monthly_source & chess_source_overlaps_window(dt$SourceFile,RUN_START_DATE,RUN_END_DATE)
+  dt <- dt[!is.na(Date) & (keep_monthly | (Date >= RUN_START_DATE & Date <= RUN_END_DATE))]
   dt[, WhiteElo := chess_map_unique(WhiteElo, parse_numeric_elo, numeric(1))]
   dt[, BlackElo := chess_map_unique(BlackElo, parse_numeric_elo, numeric(1))]
   dt[, Result := str_trim(Result)]
@@ -1743,9 +1748,9 @@ if (length(missing_cols)) {
       "secs\n")
 }
 
-tic("Align incoming broadcast dates to source month")
+tictoc::tic("Align incoming broadcast dates to source month")
 dt <- normalise_broadcast_dates(dt, file.path(cache_dir, "date_corrections"))
-toc(log = TRUE)
+tictoc::toc(log = TRUE)
 
 # Keep the cheap filters here
 dt <- dt[!is.na(Date)]
@@ -1767,7 +1772,7 @@ rm(dt)
 cat("[LOAD READY RDS] rows =", nrow(games_clean),
     "| cols =", ncol(games_clean), "\n")
 
-toc(log = TRUE)
+tictoc::toc(log = TRUE)
 
 cutoff <- as.Date("1971-07-01")
 
@@ -1787,7 +1792,7 @@ cat("Date range:", as.character(min(games_clean$Date, na.rm=TRUE)), "to",
 
 # 3) Date clustering override (only for pre-2020; Lichess-era should trust tags)
 
-tic("Category classification and broadcast cache")
+tictoc::tic("Category classification and broadcast cache")
 
 dt <- as.data.table(games_clean)
 
@@ -1962,10 +1967,10 @@ dt <- chess_apply_pgn_rounds(dt,base_dir)
 dt[, c("AllowCluster", "ManualCategory") := NULL]
 games_clean <- as_tibble(dt)
 
-toc(log = TRUE)
+tictoc::toc(log = TRUE)
 
 
-tic("Post-category filters")
+tictoc::tic("Post-category filters")
 
 cutoff <- as.Date("1971-07-01")
 
@@ -1991,9 +1996,9 @@ games_clean <- games_clean %>%
 
 cat("Combined extracted rows:", nrow(games_clean), "\n")
 
-toc(log = TRUE)
+tictoc::toc(log = TRUE)
 
-tic("Name cleaning and aliasing")
+tictoc::tic("Name cleaning and aliasing")
 
 # -----------------------------
 # Manual name merges (apply before fuzzy aliasing)
@@ -2517,14 +2522,14 @@ games_clean <- games_clean %>%
   ) %>%
   select(-StudyName0)
 
-toc(log = TRUE)
+tictoc::toc(log = TRUE)
 
 if (!is.null(identity_policy)) {
   games_clean <- chess_apply_identity_policy(games_clean, identity_policy)
   if (any(games_clean$White == games_clean$Black & !chess_is_nn(games_clean$White))) stop("Identity mapping contains self-opponents. No ratings were written.")
 }
 
-tic("Checkpoint Elo calculation")
+tictoc::tic("Checkpoint Elo calculation")
 
 # -----------------------------
 # One-pass checkpointable Elo rebuild/update
@@ -2558,8 +2563,8 @@ if (!is.null(prepare_only_dir)) {
     identity_policy = if (is.null(identity_policy)) NULL else list(id = identity_policy$policy_id, checksum = identity_policy$checksum),
     legacy_name_merges_disabled = verified_names_only)
   saveRDS(prepared, file.path(prepare_only_dir, "prepared_games.rds"), compress = FALSE)
-  toc(log = TRUE)
-  toc(log = TRUE)
+  tictoc::toc(log = TRUE)
+  tictoc::toc(log = TRUE)
   print_timing_summary()
   cat("Prepared all games once. Live rating outputs have not been changed.\n")
   return(invisible(NULL))
@@ -2590,26 +2595,42 @@ if (!FULL_REBUILD && file.exists(ckpt_file)) {
 
 checkpoint_state <- list()
 
-# A newly arriving game after another five-year gap can change which career
-# segment wins. Do not silently append it to an already filtered checkpoint.
+# Verified identities may return after any gap. Unverified separated records
+# are held for review without blocking unrelated new games.
 if (!FULL_REBUILD && !is.null(checkpoint$career_gap_settings)) {
   source("scripts/chess/career_gap_policy.R", local = TRUE, encoding = "UTF-8")
-  windows <- data.table::copy(data.table::as.data.table(checkpoint$career_windows))
-  incoming <- data.table::rbindlist(list(dt_all[, .(name=White, Date=as.Date(Date))],
-                                       dt_all[, .(name=Black, Date=as.Date(Date))]))
-  incoming <- incoming[!chess_is_nn(name)]
-  checked <- incoming[windows, on="name", nomatch=0L, allow.cartesian=TRUE]
-  if (nrow(checked[Date >= chess_fifth_anniversary(last) | Date < first])) {
-    stop("Incoming games cross an excluded career window or a new five-year gap. A new full career-gap rebuild is required; no ratings were written.")
+  if (!identical(checkpoint$career_gap_settings$version,"verified_returns_v1")) {
+    stop("Prepare verified career returns and rebuild once before continuing this checkpoint.")
   }
-  latest <- incoming[, .(first=min(Date),last=max(Date),games=.N), by=name]
-  windows[latest, on="name", last:=pmax(last,i.last)]
+  verified <- chess_verified_career_names(identity_policy)
+  windows <- data.table::copy(data.table::as.data.table(checkpoint$career_windows))
+  uncertain <- chess_uncertain_career_returns(dt_all,windows,verified)
+  held_rows <- sort(unique(uncertain$row))
+  if (length(held_rows)) {
+    review <- data.table::copy(dt_all[held_rows])
+    review[,ReviewReason:="Unverified identity returning outside the retained career segment; identity review required"]
+    path <- file.path(outputs_dir,"incremental_career_gap_review.csv")
+    old_review <- if(file.exists(path)) data.table::fread(path,encoding="UTF-8") else data.table::data.table()
+    data.table::fwrite(unique(data.table::rbindlist(list(old_review,review),use.names=TRUE,fill=TRUE)),path)
+    cat("[CAREER REVIEW] Held",length(held_rows),"games involving",data.table::uniqueN(uncertain$name),
+        "unverified returning identities. Other games continue. Report:",path,"\n")
+    dt_all <- dt_all[!seq_len(nrow(dt_all)) %in% held_rows]
+  }
+  if (!nrow(dt_all)) {
+    cat("No eligible games remain after identity review holds. Ratings unchanged.\n")
+    return(invisible(NULL))
+  }
+  incoming <- data.table::rbindlist(list(dt_all[,.(name=White,Date=as.Date(Date))],
+                                       dt_all[,.(name=Black,Date=as.Date(Date))]))
+  incoming <- incoming[!chess_is_nn(name)]
+  latest <- incoming[,.(first=min(Date),last=max(Date),games=.N),by=name]
+  windows[latest,on="name",`:=`(first=pmin(first,i.first),last=pmax(last,i.last),games=games+i.games)]
   windows <- data.table::rbindlist(list(windows,latest[!windows,on="name"]),use.names=TRUE,fill=TRUE)
   checkpoint$career_windows <- windows
 }
 
 # Validate every pool before appending any history or replacing final ratings.
-tic("Validate dates across all rating pools")
+tictoc::tic("Validate dates across all rating pools")
 history_info <- list()
 if (!FULL_REBUILD && !is.null(checkpoint)) {
   for (catg in categories) {
@@ -2626,11 +2647,11 @@ if (!FULL_REBUILD && !is.null(checkpoint)) {
     }
   }
 }
-toc(log = TRUE)
+tictoc::toc(log = TRUE)
 
 for (catg in categories) {
   
-  tic(paste("Elo and history outputs:", catg))
+  tictoc::tic(paste("Elo and history outputs:", catg))
   cat("\nCategory:", catg, "\n")
   
   games_cat <- dt_all[Category == catg]
@@ -2717,13 +2738,13 @@ for (catg in categories) {
   checkpoint_state[[catg]] <- result$state
   checkpoint_state[[catg]]$last_game_key <- if (nrow(games_cat) > 0) tail(games_cat$GameKey, 1) else state_cat$last_game_key
   checkpoint_state[[catg]]$last_date <- if (nrow(games_cat) > 0) max(as.Date(games_cat$Date), na.rm = TRUE) else state_cat$last_date
-  toc(log = TRUE)
+  tictoc::toc(log = TRUE)
 }
 
 # -----------------------------
 # Save checkpoint
 # -----------------------------
-tic("Save ratings checkpoint")
+tictoc::tic("Save ratings checkpoint")
 checkpoint_out <- list(
   method_version = METHOD_VERSION,
   saved_at = Sys.time(),
@@ -2753,27 +2774,27 @@ checkpoint_out$import_filter_version <- "published_elo_from_197107_v1"
 checkpoint_out$fixed_opponents <- list(NN = 2000)
 
 saveRDS(checkpoint_out, ckpt_file)
-toc(log = TRUE)
+tictoc::toc(log = TRUE)
 
 cat("\nCheckpoint saved:", ckpt_file, "\n")
 cat("Updated to:", as.character(checkpoint_out$updated_to), "\n")
 cat("One-pass checkpointable Elo complete.\n")
 
 # Only mark source PGNs as processed after the checkpoint was successfully saved.
-tic("Update source manifest")
+tictoc::tic("Update source manifest")
 write_processed_source_manifest(
   pgn_manifest = pgn_manifest_this_run,
   source_manifest_file = source_manifest_file,
   full_rebuild = FULL_REBUILD
 )
-toc(log = TRUE)
+tictoc::toc(log = TRUE)
 
-toc(log = TRUE)
-
-
+tictoc::toc(log = TRUE)
 
 
-tic("Peak ratings output")
+
+
+tictoc::tic("Peak ratings output")
 
 # =========================
 # Peak ratings outputs (per category)
@@ -2829,7 +2850,7 @@ if (DO_PEAK_OUTPUT) {
 
 
 
-toc(log = TRUE)  # closes "Peak ratings output"
+tictoc::toc(log = TRUE)  # closes "Peak ratings output"
 
 cat("Output dir:", outputs_dir, "\n")
 cat("Extracted cache dir:", extracted_dir, "\n")
@@ -2839,7 +2860,7 @@ cat("  - game_history_rapid.csv / final_ratings_rapid.csv\n")
 cat("  - game_history_classical.csv / final_ratings_classical.csv\n")
 cat("  - game_history_freestyle.csv / final_ratings_freestyle.csv\n")
 
-toc(log = TRUE)  # closes "TOTAL SCRIPT"
+tictoc::toc(log = TRUE)  # closes "TOTAL SCRIPT"
 
 print_timing_summary()
 beepr::beep(sound = 1)

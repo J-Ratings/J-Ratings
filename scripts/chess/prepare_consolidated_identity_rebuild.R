@@ -131,7 +131,7 @@ local({
       removed[,BoardProofHash:=exclusions$BoardProofHash[match_row]]
     }
     kept <- games[!CleanupInputRow %in% exclusions$CleanupInputRow]
-    gap <- chess_apply_career_gap_rule(kept)
+    gap <- chess_apply_career_gap_rule(kept,verified_names=chess_verified_career_names(policy))
     final <- gap$games
     stopifnot(before_live+nrow(restore)-nrow(removed)-nrow(gap$excluded)==nrow(final))
     final[,c('OldWhite','OldBlack'):=NULL]

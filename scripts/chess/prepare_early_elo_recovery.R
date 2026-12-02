@@ -85,7 +85,7 @@ local({
   next_id <- max(c(0L,all_ids),na.rm=TRUE)
   added[,CleanupInputRow:=next_id+seq_len(.N)]
   combined <- rbindlist(list(games,added),use.names=TRUE,fill=TRUE)
-  gap <- chess_apply_career_gap_rule(combined)
+  gap <- chess_apply_career_gap_rule(combined,verified_names=chess_verified_career_names(old_policy))
   final <- gap$games
   ledger <- rbindlist(list(ledger,gap$excluded),use.names=TRUE,fill=TRUE)
   stopifnot(nrow(final)==nrow(games)+nrow(added)-nrow(gap$excluded),

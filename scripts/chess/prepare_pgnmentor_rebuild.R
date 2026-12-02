@@ -85,7 +85,7 @@ local({
     excluded_players <- copy(g[chess_is_excluded_player(White) | chess_is_excluded_player(Black)])
     excluded_players[,CleanupReason:='Excluded player: Louis Eichborn; documented selective casual-game record']
     g <- g[!chess_is_excluded_player(White) & !chess_is_excluded_player(Black)]
-    gap <- chess_apply_career_gap_rule(g)
+    gap <- chess_apply_career_gap_rule(g,verified_names=chess_verified_career_names(policy))
     final <- gap$games
     stopifnot(before-nrow(removed)+nrow(incoming)-nrow(excluded_players)-nrow(gap$excluded)==nrow(final))
     ledger <- rbindlist(list(ledger,removed,excluded_players,gap$excluded),use.names=TRUE,fill=TRUE)

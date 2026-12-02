@@ -268,3 +268,15 @@ chess_install_rebuild <- function(staged, live, backup) {
   committed <- TRUE
   cat("Two-pass outputs installed. Previous ratings backed up at:", backup, "\n")
 }
+
+# Broadcast metadata and opening-clock evidence can be acquired during source
+# preparation. All actual inputs, identity/alias rules and code remain fixed.
+chess_expected_preparation_cache_refresh <- function(before,after) {
+  for(which in c('before','after')) {
+    value<-get(which)
+    value$caches<-value$caches[basename(names(value$caches))!='broadcast_tc_cache.csv']
+    value$opening_clocks<-NULL
+    assign(which,value)
+  }
+  identical(before,after)
+}

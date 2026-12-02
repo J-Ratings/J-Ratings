@@ -216,8 +216,17 @@ read_results_file <- function(path) {
     filter(!is.na(date), home_team != "", away_team != "", competition != "")
 }
 
+rugby_retry_allowed <- function(status, retry_after, max_wait = 180) {
+  status %in% c(429L, 503L) && (is.na(retry_after) || retry_after <= max_wait)
+}
+
+rugby_retry_delay <- function(retry_after, fallback = 30) {
+  if (is.na(retry_after)) fallback else max(fallback, ceiling(retry_after) + 2)
+}
+
 fetch_api <- function(endpoint) {
   retry_wait <- 30
+  max_auto_wait <- 180
   retry_after <- NA_real_
   dat <- tryCatch({
     resp <- request(paste0(base_url, "/", endpoint)) |>
@@ -225,16 +234,22 @@ fetch_api <- function(endpoint) {
         max_tries = 5,
         is_transient = function(resp) {
           retry_after <<- httr2::resp_retry_after(resp)
-          resp_status(resp) %in% c(429L, 503L) &&
-            (is.na(retry_after) || retry_after <= retry_wait)
+          allowed <- rugby_retry_allowed(resp_status(resp), retry_after, max_auto_wait)
+          if (allowed) {
+            wait <- rugby_retry_delay(retry_after, retry_wait)
+            cat("TheSportsDB temporary limit: waiting approximately", wait,
+                "seconds before retrying this request.\n")
+            flush.console()
+          }
+          allowed
         },
-        after = function(resp) retry_wait
+        after = function(resp) rugby_retry_delay(httr2::resp_retry_after(resp), retry_wait)
       ) |>
       req_timeout(seconds = 60) |>
       req_perform()
     fromJSON(resp_body_string(resp), flatten = TRUE)
   }, error = function(e) {
-    retry_message <- if (!is.na(retry_after) && retry_after > retry_wait) {
+    retry_message <- if (!is.na(retry_after) && retry_after > max_auto_wait) {
       paste0(" TheSportsDB requested a ", ceiling(retry_after), "-second wait. Try again later.")
     } else {
       ""
