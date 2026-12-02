@@ -108,6 +108,11 @@ local({
           !identical(prepared$cleanup_policy$ledger_md5, unname(tools::md5sum(ledger)))) stop("Cleanup exclusion ledger is missing or changed.")
     }
     games <- as.data.table(prepared$games)
+    if (!is.null(identity_policy) && identity_policy$version == 2L) {
+      missing_names <- setdiff(unique(c(games$White,games$Black)),identity_policy$identities$canonical_name)
+      if (length(missing_names)) stop(length(missing_names),
+        ' prepared player names are missing from the registry. Run prepare_new_player_registry.R before calculating ratings.')
+    }
     if (any(chess_is_excluded_player(games$White) | chess_is_excluded_player(games$Black))) {
       stop("Prepared data contains excluded players. Run scripts/chess/prepare_player_exclusions.R before recalculating.")
     }
