@@ -78,6 +78,7 @@ base_dir <- file.path(repo_dir, "Chess", "pipeline_data")
 source(file.path(repo_dir, "scripts", "chess", "broadcast_dates.R"), local = TRUE, encoding = "UTF-8")
 source(file.path(repo_dir, "scripts", "chess", "performance_helpers.R"), local = TRUE, encoding = "UTF-8")
 source(file.path(repo_dir, "scripts", "chess", "opening_clock_categories.R"), local = TRUE, encoding = "UTF-8")
+source(file.path(repo_dir, "scripts", "chess", "speed_classification.R"), local = TRUE, encoding = "UTF-8")
 source(file.path(repo_dir, "scripts", "chess", "pgn_rounds.R"), local = TRUE, encoding = "UTF-8")
 source(file.path(repo_dir, "scripts", "chess", "rating_policy.R"), local = TRUE, encoding = "UTF-8")
 source(file.path(repo_dir, "scripts", "chess", "identity_helpers.R"), local = TRUE, encoding = "UTF-8")
@@ -820,15 +821,6 @@ classify_category_lichess <- function(event_name, study_name, variant, time_cont
   if (str_detect(es, "(\\bblitz\\w*\\b|\\bblz\\b|\\blightning\\b|\\bbullet\\b)")) return("Blitz")
   if (str_detect(es, "(\\brapid\\w*\\b|\\brapidplay\\b|\\brpd\\b|\\brap\\b)")) return("Rapid")
   
-  tc <- parse_timecontrol_lichess(time_control)
-  bm <- tc$base_min
-  incs <- tc$inc_sec
-  
-  if (!is.na(bm) && !is.na(incs)) {
-    if (bm < 5 || (bm == 5 && incs <= 3)) return("Blitz")
-    if (bm < 25 || (bm == 25 && incs <= 15)) return("Rapid")
-  }
-  
   "Classical"
 }
 
@@ -1448,6 +1440,7 @@ build_extracted_per_pgn <- function(pgn_files_input, extracted_dir) {
   t_load <- Sys.time()
   
   out <- map_dfr(rds_files, readRDS)
+
   
   cat("Loaded RDS rows:", nrow(out),
       "in", round(as.numeric(difftime(Sys.time(), t_load, units = "secs")), 1), "secs\n")
@@ -1618,6 +1611,7 @@ if (!FULL_REBUILD) {
   if (existing_checkpoint$method_version %in% c("chess_two_pass_perf50_nn2000_v1", "chess_two_pass_perf50_identities_nn2000_v1", "chess_two_pass_perf50_identities_nn2000_cleanup_v1", "chess_two_pass_perf40_start2450_nn2000_v1", "chess_two_pass_perf40_start2450_identities_nn2000_cleanup_v1")) {
     METHOD_VERSION <- existing_checkpoint$method_version
   }
+  if (!identical(existing_checkpoint$speed_classification_version,"per_game_speed_v1")) stop("Per-game speed classification requires prepare_speed_classification.R and a full two-pass rebuild before incremental updates.")
   if (!identical(existing_checkpoint$opening_clock_version,"opening_clocks_five_moves_v1")) stop("Opening-clock categories require preparation and a full two-pass rebuild before incremental updates.")
   if (!identical(existing_checkpoint$import_filter_version, "published_elo_from_197107_v1")) stop("The published-Elo import cutoff changed. Run the historical recovery and full two-pass rebuild before incremental updates.")
   expected_policy <- if (is.null(identity_policy)) NULL else list(id = identity_policy$policy_id, checksum = identity_policy$checksum)
@@ -1835,49 +1829,6 @@ cat("Unique rounds in dataset:", length(unique(dt$BroadcastRoundId)), "\n")
 cat("Unique tournaments (BroadcastSlug):", length(unique(dt$BroadcastSlug)), "\n")
 cat("Seed round IDs to query:", nrow(seed_map), "\n")
 
-# -----------------------------
-# Manual category overrides
-# Match against Event + StudyName + BroadcastName
-# Use lower-case fragments; first matching bucket wins
-# -----------------------------
-force_blitz_patterns <- c(
-  "speed chess championship"
-)
-
-force_rapid_patterns <- c(
-)
-
-force_classical_patterns <- c(
-)
-
-force_freestyle_patterns <- c(
-)
-
-manual_category_override <- function(event_name, study_name = NULL, broadcast_name = NULL) {
-  txt <- str_to_lower(str_squish(paste(
-    event_name %||% "",
-    study_name %||% "",
-    broadcast_name %||% ""
-  )))
-  
-  if (!nzchar(txt)) return(NA_character_)
-  
-  if (length(force_freestyle_patterns) &&
-      any(str_detect(txt, fixed(force_freestyle_patterns)))) return("Freestyle")
-  
-  if (length(force_classical_patterns) &&
-      any(str_detect(txt, fixed(force_classical_patterns)))) return("Classical")
-  
-  if (length(force_rapid_patterns) &&
-      any(str_detect(txt, fixed(force_rapid_patterns)))) return("Rapid")
-  
-  if (length(force_blitz_patterns) &&
-      any(str_detect(txt, fixed(force_blitz_patterns)))) return("Blitz")
-  
-  NA_character_
-}
-
-
 # Use these seeds instead of all round_ids
 round_ids <- unique(seed_map$SeedRoundId)
 
@@ -1911,60 +1862,14 @@ if (length(round_ids)) {
 }
 
 
-# Only allow clustering on older games (and only when DateExact TRUE)
-dt[, AllowCluster := (DateExact == TRUE & !is.na(Date) & Date < LICHESS_CUTOFF)]
+# Exclusions/variants first; broadcast or text supplies only the speed fallback.
+dt[, Category := fifelse(CategoryText == "Other", "Other",
+  fifelse(CategoryText == "Freestyle", "Freestyle",
+    fifelse(!is.na(BroadcastCategory) & BroadcastCategory %in% c("Classical","Rapid","Blitz"),
+      BroadcastCategory,CategoryText)))]
+dt <- chess_apply_speed_classification(dt,base_dir,update=TRUE,
+  audit_path=file.path(outputs_dir,"speed_classification_changes.csv"))
 
-wd <- dt[AllowCluster == TRUE, .(Event, Date, Player = White)]
-bd <- dt[AllowCluster == TRUE, .(Event, Date, Player = Black)]
-pd <- rbind(wd, bd)
-
-cnt <- pd[, .(games_that_day = .N), by = .(Event, Date, Player)]
-eday <- cnt[, .(max_games_by_any_player = max(games_that_day)), by = .(Event, Date)]
-
-dt[, max_games_by_any_player := NA_integer_]
-setkey(eday, Event, Date)
-setkey(dt, Event, Date)
-dt[eday, max_games_by_any_player := i.max_games_by_any_player]
-
-dt[, CategoryCluster :=
-     fifelse(AllowCluster == TRUE & max_games_by_any_player >= 7, "Blitz",
-             fifelse(AllowCluster == TRUE & max_games_by_any_player >= 3, "Rapid", NA_character_))]
-
-
-dt[, ManualCategory := chess_classify_unique(
-  .SD, c("Event", "StudyName", "BroadcastName"), manual_category_override
-)]
-
-
-
-
-# Priority:
-# 1) Other always wins
-# 2) Text says Blitz/Rapid/Freestyle wins
-# 3) Otherwise only use clustering (but only pre-2020); else keep Classical
-dt[, Category :=
-     fifelse(
-       CategoryText == "Other", "Other",
-       fifelse(
-         !is.na(ManualCategory) & nzchar(ManualCategory), ManualCategory,
-         fifelse(
-           CategoryText == "Freestyle", "Freestyle",
-           fifelse(
-             Date >= LICHESS_CUTOFF & !is.na(BroadcastCategory) & nzchar(BroadcastCategory),
-             BroadcastCategory,
-             fifelse(
-               CategoryText != "Classical", CategoryText,
-               fifelse(!is.na(CategoryCluster), CategoryCluster, "Classical")
-             )
-           )
-         )
-       )
-     )]
-
-
-dt <- chess_apply_opening_clocks(dt, base_dir, update=TRUE, audit_path=file.path(outputs_dir,"opening_clock_changes.csv"))
-dt <- chess_apply_pgn_rounds(dt,base_dir)
-dt[, c("AllowCluster", "ManualCategory") := NULL]
 games_clean <- as_tibble(dt)
 
 tictoc::toc(log = TRUE)
@@ -2549,11 +2454,13 @@ dt_all[, ResultCode := fifelse(Result == "1-0", 2L,
                                fifelse(Result == "1/2-1/2", 1L,
                                        fifelse(Result == "0-1", 0L, NA_integer_)))]
 
+if ("SourceRecord" %in% names(dt_all)) dt_all[!is.na(SourceRecord),GameKey:=paste0(GameKey,"|record:",SourceRecord)]
 data.table::setorder(dt_all, Category, Date, Event, White, Black, ResultCode, SourceFile, GameKey)
 
 if (!is.null(prepare_only_dir)) {
   keep <- c("Date", "Event", "Category", "White", "Black", "Result", "WhiteElo", "BlackElo",
-            "WhiteScore", "BlackScore", "GameKey", "ResultCode", "SourceFile", "Round")
+            "WhiteScore", "BlackScore", "GameKey", "ResultCode", "SourceFile", "Round",
+            "SourceRecord", "GameURL", "SpeedEvidence", "SpeedExcludedReason")
   keep <- c(keep, intersect(c("IdentityOriginalWhite", "IdentityOriginalBlack", "IdentityOriginalGameKey"), names(dt_all)))
   prepared <- list(games = dt_all[, ..keep], manifest = pgn_manifest_this_run,
     settings = list(K_NORMAL = K_NORMAL, K_NEW = K_NEW, K_NEW_GAMES = K_NEW_GAMES,
@@ -2769,6 +2676,7 @@ if (!is.null(checkpoint$career_gap_settings)) {
   checkpoint_out$career_gap_settings <- checkpoint$career_gap_settings
   checkpoint_out$career_windows <- checkpoint$career_windows
 }
+checkpoint_out$speed_classification_version <- "per_game_speed_v1"
 checkpoint_out$opening_clock_version <- "opening_clocks_five_moves_v1"
 checkpoint_out$import_filter_version <- "published_elo_from_197107_v1"
 checkpoint_out$fixed_opponents <- list(NN = 2000)

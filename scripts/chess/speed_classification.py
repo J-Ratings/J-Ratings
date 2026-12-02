@@ -26,7 +26,7 @@ def evidence(headers, moves):
     elif re.search(r'armageddon|\bodds\b|\bhandicap\b', ' '.join(headers.get(k, '') for k in ('Event','StudyName','BroadcastURL','GameURL')), re.I):
         excluded = 'Armageddon/odds/handicap'
     tc = time_control_category(headers.get('TimeControl'))
-    clock = classify(headers, moves)[0] if not tc and not excluded else ''
+    clock = classify(headers, moves)[0] if not tc and not excluded and '%clk' in moves else ''
     return tc, clock, excluded
 
 def scan(filename):
@@ -42,12 +42,13 @@ def scan(filename):
             print('Speed evidence cached:', filename, flush=True); return
     temp = target.with_suffix('.csv.part')
     with temp.open('w', encoding='utf-8-sig', newline='') as stream:
-        fields = ['SourceRecord','White','Black','Result','TimeControlCategory','ClockCategory','ExcludedReason','GameURL','Round']
+        fields = ['SourceRecord','Event','StudyName','DateRaw','BroadcastURL','TimeControl','White','Black','Result','TimeControlCategory','ClockCategory','ExcludedReason','GameURL','Round']
         writer = csv.DictWriter(stream, fieldnames=fields); writer.writeheader()
         count = 0
         for number, headers, prefix in records(source):
             tc, clock, excluded = evidence(headers, prefix.decode('utf-8', errors='replace'))
-            row = {k: headers.get(k, '') for k in ('White','Black','Result','GameURL','Round')}
+            row = {k: headers.get(k, '') for k in ('Event','StudyName','BroadcastURL','TimeControl','White','Black','Result','GameURL','Round')}
+            row['DateRaw'] = headers.get('Date') or headers.get('UTCDate','')
             row.update(SourceRecord=number,TimeControlCategory=tc,ClockCategory=clock,ExcludedReason=excluded)
             writer.writerow(row); count += 1
     if signature(source) != stamp['source']: raise RuntimeError('Source changed during speed scan')

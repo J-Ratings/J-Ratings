@@ -1,6 +1,10 @@
 # Export only: uses saved ratings; never runs PGN processing or Elo.
 local({
   library(tictoc)
+  # Legacy exports execute in this environment. Protect any bare timer calls
+  # from incompatible functions left by another sport in the RStudio session.
+  tic <- tictoc::tic
+  toc <- tictoc::toc
   tictoc::tic.clearlog()
   tictoc::tic("Chess website export")
   withCallingHandlers({

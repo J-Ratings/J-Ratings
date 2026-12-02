@@ -164,7 +164,7 @@ for (k in seq_len(nrow(cats))) {
     next
   }
   
-  tic(paste("Website JSON:", catg))
+  tictoc::tic(paste("Website JSON:", catg))
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
   history_out   <- file.path(out_dir, "history")
   games_out     <- file.path(out_dir, "games")
@@ -536,7 +536,7 @@ for (k in seq_len(nrow(cats))) {
   }
   cat("Wrote games files:", n_games_written, "\n")
   
-  toc(log = TRUE)
+  tictoc::toc(log = TRUE)
   cat("Done category:", catg, "\n")
 }
 

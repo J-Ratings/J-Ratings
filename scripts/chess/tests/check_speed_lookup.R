@@ -1,0 +1,26 @@
+local({
+ suppressPackageStartupMessages(library(data.table))
+ source('scripts/chess/performance_helpers.R',local=TRUE)
+ source('scripts/chess/speed_classification.R',local=TRUE)
+ e<-data.table(MatchKey=c('a','a','b','b','c'),SourceRecord=1:5,
+  TimeControlCategory=c('Classical','Classical','Rapid','Blitz','Blitz'),
+  ClockCategory='',ExcludedReason='',GameURL='',Round='1')
+ z<-chess_speed_lookup(e)
+ stopifnot(z[MatchKey=='a',TimeControlCategory]=='Classical',z[MatchKey=='b',TimeControlCategory]=='',
+  is.na(z[MatchKey=='a',SourceRecord]),z[MatchKey=='c',SourceRecord]==5L)
+ base<-tempfile('speed_lookup_');dir.create(file.path(base,'cache/per_game_speed'),recursive=TRUE)
+ e<-data.table(SourceRecord=1L,SourceFile='fixture.pgn',BroadcastURL='url',Event='NA',StudyName='',DateRaw='2026.11.01',
+  White='One',Black='Two',Result='1-0',TimeControl='180+2',TimeControlCategory='Blitz',ClockCategory='',ExcludedReason='',GameURL='',Round='1')
+ fwrite(e,file.path(base,'cache/per_game_speed/fixture.csv'))
+ g<-e[,.(SourceFile,BroadcastURL,Event,StudyName,DateRaw,White,Black,Result,TimeControl)]
+ g[,Category:='Classical'];missing<-copy(g);missing[,Event:='Missing']
+ out<-chess_apply_speed_classification(rbind(g,missing),base,update=FALSE)
+ stopifnot(identical(out$Category,c('Blitz','Classical')),is.na(out$SourceRecord[2]),
+  file.exists(file.path(base,'reports/speed_unmatched/fixture.csv')))
+ n<-1000000L
+ e<-data.table(MatchKey=as.character(seq_len(n)),SourceRecord=seq_len(n),
+  TimeControlCategory='Classical',ClockCategory='',ExcludedReason='',GameURL='',Round='1')
+ elapsed<-system.time(z<-chess_speed_lookup(e))[['elapsed']]
+ stopifnot(nrow(z)==n,identical(z$SourceRecord,seq_len(n)))
+ cat(sprintf('PASS: consensus, literal NA headers, safe unmatched fallback; 1 million contexts in %.2f seconds.\n',elapsed))
+})
