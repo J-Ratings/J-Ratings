@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$Mode,
-    [switch]$ValidateOnly
+    [switch]$ValidateOnly,
+    [switch]$SilentAlerts
 )
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -32,6 +33,35 @@ $plans = @{
     'rugby-recalculate' = @('scripts/world_rugby/01_calculation.R','scripts/world_rugby/02_write_json.R')
 }
 $plans['go-top'] = $plans['go-weekly']
+$generalModes = @('go-weekly','club','international','rugby','snooker')
+$sportNames = @{'go-weekly'='Go'; 'club'='Club Football'; 'international'='International Football';
+    'rugby'='Rugby Union'; 'snooker'='Snooker'}
+$plans['all-general'] = @($generalModes | ForEach-Object { $plans[$_] })
+function Send-UpdateAlert {
+    param([string]$Message, [switch]$Failed)
+    if ($SilentAlerts) { return }
+    try {
+        Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+        if ($Failed) { [System.Media.SystemSounds]::Hand.Play() }
+        else { [System.Media.SystemSounds]::Asterisk.Play() }
+    } catch {
+        try {
+            if ($Failed) { [Console]::Beep(440,350); [Console]::Beep(330,500) }
+            else { [Console]::Beep(880,220) }
+        } catch { }
+    }
+    try {
+        Add-Type -AssemblyName System.Speech -ErrorAction Stop
+        $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+        try { $voice.Speak($Message) } finally { $voice.Dispose() }
+    } catch { } # Lack of an audio device/voice must never abort an update.
+}
+function Invoke-UpdateStage {
+    param([string]$Stage, [string]$LogFile)
+    "`nRunning $Stage" | Tee-Object -FilePath $LogFile -Append
+    & $rscript 'bat/_run_stage.R' $Stage 2>&1 | Tee-Object -FilePath $LogFile -Append
+    if ($LASTEXITCODE -ne 0) { throw "Stage failed: $Stage. See $LogFile. Later stages for this sport were not run." }
+}
 $exitCode = 1
 $mutex = New-Object System.Threading.Mutex($false, 'Local\JRatingsLocalDataUpdate')
 $ownsMutex = $false
@@ -55,16 +85,21 @@ try {
     }
     if ($ValidateOnly) {
         Write-Output "Validated $Mode using $rscript"
+        if ($Mode -eq 'all-general') {
+            foreach ($sportMode in $generalModes) {
+                Write-Output ("  " + $sportNames[$sportMode] + ': ' + ($plans[$sportMode] -join ', '))
+            }
+        }
         exit 0
     }
     try { $ownsMutex = $mutex.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $ownsMutex = $true }
     if (-not $ownsMutex) { throw 'Another BAT update is running. Finish it before starting another.' }
     # These settings apply only to this launcher and its child processes.
-    if ($Mode -like 'go-*') {
+    if ($Mode -like 'go-*' -or $Mode -eq 'all-general') {
         Remove-Item Env:GO_DAILY_DATE, Env:GO_DAILY_TOURNAMENT_LINKS, Env:GO_DAILY_FUNCTIONS_ONLY -ErrorAction SilentlyContinue
         $env:GO_TOURNAMENT_LINK_OUTPUT = 'Go/data/tournaments/catalogue'
         if ($Mode -eq 'go-quick') { $env:GO_DAILY_APPLY = 'true' }
-        if ($Mode -eq 'go-weekly') { $env:GORATINGS_SCRAPE_MODE = 'weekly' }
+        if ($Mode -eq 'go-weekly' -or $Mode -eq 'all-general') { $env:GORATINGS_SCRAPE_MODE = 'weekly' }
         if ($Mode -eq 'go-full') { $env:GORATINGS_SCRAPE_MODE = 'full' }
         if ($Mode -eq 'go-top') {
             $topCount = 0
@@ -86,15 +121,61 @@ try {
     Write-Host "Mode: $Mode"
     Write-Host "Log: $logFile"
     Write-Host 'Updates local data only. No Git commands, publication or workflow changes.'
-    foreach ($stage in $plans[$Mode]) {
-        "`nRunning $stage" | Tee-Object -FilePath $logFile -Append
-        & $rscript 'bat/_run_stage.R' $stage 2>&1 | Tee-Object -FilePath $logFile -Append
-        if ($LASTEXITCODE -ne 0) { throw "Stage failed: $stage. See $logFile. Later stages were not run." }
+    $overallStarted = Get-Date
+    if ($Mode -eq 'all-general') {
+        Write-Host 'General updates: Go, Club Football, International Football, Rugby Union, Snooker.'
+        Write-Host 'Runtime warning: allow more than five minutes, potentially over an hour. Existing request pauses are retained.' -ForegroundColor Yellow
+        $results = @()
+        for ($sportIndex = 0; $sportIndex -lt $generalModes.Count; $sportIndex++) {
+            $sportMode = $generalModes[$sportIndex]
+            $sport = $sportNames[$sportMode]
+            $started = Get-Date
+            "`n=== $sport ($($sportIndex + 1)/$($generalModes.Count)) ===" | Tee-Object -FilePath $logFile -Append
+            $succeeded = $false
+            $detail = ''
+            try {
+                foreach ($stage in $plans[$sportMode]) { Invoke-UpdateStage -Stage $stage -LogFile $logFile }
+                $succeeded = $true
+            } catch {
+                $detail = $_.Exception.Message
+                "FAILED: $sport. $detail" | Tee-Object -FilePath $logFile -Append
+            }
+            $minutes = [math]::Round(((Get-Date) - $started).TotalMinutes, 1)
+            $status = if ($succeeded) { 'Completed' } else { 'FAILED' }
+            $results += [pscustomobject]@{Sport=$sport; Status=$status; Minutes=$minutes; Detail=$detail}
+            $next = if ($sportIndex + 1 -lt $generalModes.Count) { $sportNames[$generalModes[$sportIndex + 1]] } else { $null }
+            if ($succeeded) {
+                $message = "$sport is completed."
+                if ($next) { $message += " Moving onto $next." }
+                "$message Time: $minutes minutes." | Tee-Object -FilePath $logFile -Append
+                Send-UpdateAlert -Message $message
+            } else {
+                $message = "$sport update failed."
+                if ($next) { $message += " Continuing with $next." }
+                Send-UpdateAlert -Message $message -Failed
+            }
+        }
+        "`n=== UPDATE SUMMARY ===" | Tee-Object -FilePath $logFile -Append
+        ($results | Select-Object Sport, Status, Minutes | Format-Table -AutoSize | Out-String) | Tee-Object -FilePath $logFile -Append
+        $failedCount = @($results | Where-Object { $_.Status -eq 'FAILED' }).Count
+        $totalMinutes = [math]::Round(((Get-Date) - $overallStarted).TotalMinutes,1)
+        "Total time: $totalMinutes minutes. Log: $logFile" | Tee-Object -FilePath $logFile -Append
+        if ($failedCount -gt 0) {
+            Send-UpdateAlert -Message "Updates finished. $failedCount sports failed. Check the summary." -Failed
+            $exitCode = 1
+        } else {
+            Send-UpdateAlert -Message 'All five sports updates completed.'
+            $exitCode = 0
+        }
+    } else {
+        foreach ($stage in $plans[$Mode]) { Invoke-UpdateStage -Stage $stage -LogFile $logFile }
+        Write-Host "`nUpdate complete. Log: $logFile" -ForegroundColor Green
+        Send-UpdateAlert -Message 'Update completed.'
+        $exitCode = 0
     }
-    Write-Host "`nUpdate complete. Log: $logFile" -ForegroundColor Green
-    $exitCode = 0
 } catch {
     Write-Host "`nUPDATE STOPPED: $($_.Exception.Message)" -ForegroundColor Red
+    Send-UpdateAlert -Message "Update stopped. Check the console for the error." -Failed
 } finally {
     if ($ownsMutex) { $mutex.ReleaseMutex() }
     $mutex.Dispose()

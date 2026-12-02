@@ -22,6 +22,7 @@ The launchers prevent simultaneous runs of other launchers in this folder.
 
 | Launcher | Purpose |
 | --- | --- |
+| Update_All_Sports_Except_Chess.bat | General updates for Go (weekly mode), Club Football, International Football, Rugby Union and Snooker. A failed sport sounds an alert, skips its remaining steps and continues with the next sport. Completion dings and spoken announcements identify the next sport. The final summary/log lists failures; the window stays open. |
 | Chess_Preview.bat | Open the already exported Chess website immediately. Does not run any R code. |
 | Chess_Website_Preview.bat | Export saved Chess ratings to website JSON, then open the local preview. Does not calculate ratings or download games. Keep its server window open. |
 | Chess_Update.bat | Continue Chess ratings from the existing checkpoint using new local PGNs, then export website JSON. May request missing broadcast metadata. |
@@ -56,3 +57,17 @@ are retained. The normal Snooker pipeline defaults to a 70-second request pause.
 No launcher downloads K2SS tournament structures or resets historical Elo
 checkpoints. Those are separate maintenance operations, rather than routine
 update alternatives.
+
+## Combined general update
+
+`Update_All_Sports_Except_Chess.bat` runs the five non-Chess sports currently linked
+from the homepage. It uses the same normal plans as their individual update launchers,
+not the full Go profile refresh or historical rebuild/import commands. Run it alone;
+the existing shared launcher lock stays held for the entire sequence.
+
+**Allow more than five minutes, potentially over an hour.** Network speed, new data,
+and Snooker's existing 70-second request pause affect the total. Each sport's elapsed
+time and success/failure are recorded in `bat/logs/all-general_TIMESTAMP.log`.
+Missing Windows audio/voice support does not stop the calculations; messages still
+appear in the console and log. Individual update launchers now also sound success
+or error alerts. The combined process returns a nonzero exit code if any sport failed.
