@@ -212,6 +212,7 @@ local({
     }
     checkpoint$opening_clock_version <- "opening_clocks_five_moves_v1"
     checkpoint$speed_classification_version <- identity_policy$speed_classification_version
+    checkpoint$round_schedule_version <- identity_policy$round_schedule_version
     checkpoint$import_filter_version <- "published_elo_from_197107_v1"
     checkpoint$fixed_opponents <- list(NN = 2000)
     saveRDS(checkpoint, file.path(staged, "checkpoint_latest_chess.rds"))

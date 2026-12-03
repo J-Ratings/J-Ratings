@@ -10,6 +10,8 @@ chess_rebuild_fingerprint <- function(base, policy_path = NULL) {
     "scripts/chess/speed_classification.R", "scripts/chess/speed_classification.py",
     "scripts/chess/prepare_speed_classification.R",
     "scripts/chess/compact_speed_evidence.py",
+    "scripts/chess/round_schedule_dates.R", "scripts/chess/audit_schedule_dates.R",
+    "scripts/chess/prepare_schedule_dates.R",
     "scripts/chess/source_cleanup.R", "scripts/chess/09_audit_flagged_pgns.py", "scripts/chess/prepare_identity_rebuild.R",
     "scripts/chess/11_verify_remaining_games.py",
     "scripts/chess/16_freeze_registry_policy.py", "scripts/chess/prepare_registry_rebuild.R",
@@ -35,6 +37,7 @@ chess_rebuild_fingerprint <- function(base, policy_path = NULL) {
   list(sources = data.frame(file = basename(files), size = info$size, mtime = as.numeric(info$mtime)),
     code = tools::md5sum(code), caches = tools::md5sum(caches),
     identity_policy = if (is.null(policy_path)) NULL else unname(tools::md5sum(policy_path)), imports=imports,
+    schedules=if(file.exists(file.path(base,'cache/broadcast_schedule_dates.csv'))) unname(tools::md5sum(file.path(base,'cache/broadcast_schedule_dates.csv'))) else NULL,
     opening_clocks=if (file.exists(file.path(base,"cache/opening_clocks/manifest.json"))) unname(tools::md5sum(file.path(base,"cache/opening_clocks/manifest.json"))) else NULL)
 }
 
@@ -279,6 +282,7 @@ chess_expected_preparation_cache_refresh <- function(before,after) {
     value<-get(which)
     value$caches<-value$caches[basename(names(value$caches))!='broadcast_tc_cache.csv']
     value$opening_clocks<-NULL
+    value$schedules<-NULL
     assign(which,value)
   }
   identical(before,after)

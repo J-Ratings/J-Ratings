@@ -76,6 +76,7 @@ if (!dir.exists(file.path(repo_dir, "Chess", "pipeline_data"))) {
 }
 base_dir <- file.path(repo_dir, "Chess", "pipeline_data")
 source(file.path(repo_dir, "scripts", "chess", "broadcast_dates.R"), local = TRUE, encoding = "UTF-8")
+source(file.path(repo_dir, "scripts", "chess", "round_schedule_dates.R"), local = TRUE, encoding = "UTF-8")
 source(file.path(repo_dir, "scripts", "chess", "performance_helpers.R"), local = TRUE, encoding = "UTF-8")
 source(file.path(repo_dir, "scripts", "chess", "opening_clock_categories.R"), local = TRUE, encoding = "UTF-8")
 source(file.path(repo_dir, "scripts", "chess", "speed_classification.R"), local = TRUE, encoding = "UTF-8")
@@ -625,6 +626,7 @@ fetch_broadcast_round_meta <- function(round_id) {
   url <- paste0("https://lichess.org/api/broadcast/-/-/", round_id)
   
   req <- request(url) |>
+    req_timeout(30) |>
     req_user_agent("chess-ratings/0.1") |>
     req_headers(Accept = "application/json")
   
@@ -640,6 +642,7 @@ fetch_broadcast_tour_meta <- function(tour_id) {
   url <- paste0("https://lichess.org/api/broadcast/", tour_id)
   
   req <- request(url) |>
+    req_timeout(30) |>
     req_user_agent("chess-ratings/0.1") |>
     req_headers(Accept = "application/json")
   
@@ -762,6 +765,7 @@ update_broadcast_cache <- function(round_ids, cache_path, sleep_sec = 0.5) {
       tx <- tryCatch(fetch_broadcast_tour_meta(tour_id), error = function(e) e)
       
       if (!inherits(tx, "error") && !is.null(tx$rounds)) {
+        chess_cache_tour_schedule(tx,base_dir)
         
         # Case 1: rounds is a data.frame
         if (is.data.frame(tx$rounds) && "id" %in% names(tx$rounds)) {
@@ -1611,6 +1615,7 @@ if (!FULL_REBUILD) {
   if (existing_checkpoint$method_version %in% c("chess_two_pass_perf50_nn2000_v1", "chess_two_pass_perf50_identities_nn2000_v1", "chess_two_pass_perf50_identities_nn2000_cleanup_v1", "chess_two_pass_perf40_start2450_nn2000_v1", "chess_two_pass_perf40_start2450_identities_nn2000_cleanup_v1")) {
     METHOD_VERSION <- existing_checkpoint$method_version
   }
+  if (!identical(existing_checkpoint$round_schedule_version,"scheduled_round_dates_v1")) stop("Scheduled round dates require prepare_schedule_dates.R and a two-pass rebuild before incremental updates.")
   if (!identical(existing_checkpoint$speed_classification_version,"per_game_speed_v1")) stop("Per-game speed classification requires prepare_speed_classification.R and a full two-pass rebuild before incremental updates.")
   if (!identical(existing_checkpoint$opening_clock_version,"opening_clocks_five_moves_v1")) stop("Opening-clock categories require preparation and a full two-pass rebuild before incremental updates.")
   if (!identical(existing_checkpoint$import_filter_version, "published_elo_from_197107_v1")) stop("The published-Elo import cutoff changed. Run the historical recovery and full two-pass rebuild before incremental updates.")
@@ -1869,6 +1874,11 @@ dt[, Category := fifelse(CategoryText == "Other", "Other",
       BroadcastCategory,CategoryText)))]
 dt <- chess_apply_speed_classification(dt,base_dir,update=TRUE,
   audit_path=file.path(outputs_dir,"speed_classification_changes.csv"))
+round_ids_for_dates <- chess_game_round_ids(dt,base_dir)
+tryCatch(chess_update_round_schedules(round_ids_for_dates,base_dir,fetch_broadcast_round_meta,fetch_broadcast_tour_meta),
+  error=function(e)cat('[SCHEDULE] Lookup interrupted; cached schedules used, remaining PGN dates retained:',conditionMessage(e),'\n'))
+dt <- chess_apply_round_schedules(dt,base_dir,round_ids_for_dates,
+  audit_path=file.path(outputs_dir,"scheduled_date_changes.csv"))
 
 games_clean <- as_tibble(dt)
 
@@ -2676,6 +2686,7 @@ if (!is.null(checkpoint$career_gap_settings)) {
   checkpoint_out$career_gap_settings <- checkpoint$career_gap_settings
   checkpoint_out$career_windows <- checkpoint$career_windows
 }
+checkpoint_out$round_schedule_version <- "scheduled_round_dates_v1"
 checkpoint_out$speed_classification_version <- "per_game_speed_v1"
 checkpoint_out$opening_clock_version <- "opening_clocks_five_moves_v1"
 checkpoint_out$import_filter_version <- "published_elo_from_197107_v1"
