@@ -34,6 +34,8 @@ local({
   if(!identical(input$code[shared],old_inputs$code[shared]))stop('Unrelated preparation code changed.')
   prepared<-readRDS(prepared_path);before<-as.data.table(prepared$games)
   idx<-which(before$SourceFile %in% receipt$source_files)
+  if(!is.null(receipt$selected_input_rows))idx<-which(before$CleanupInputRow %in% receipt$selected_input_rows)
+  if(length(idx)!=receipt$rows)stop('Audited game selection differs from the prepared inputs.')
   ids<-chess_game_round_ids(before[idx],base,restore_source_urls=TRUE)
   work_name<-paste0('full_two_pass_schedules_',substr(digest::digest(receipt,algo='sha256'),1,12))
   work<-file.path(base,'rebuilds',work_name)

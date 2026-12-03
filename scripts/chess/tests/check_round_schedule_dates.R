@@ -23,7 +23,10 @@ local({
  clock<-0;waits<-numeric()
  pace<-chess_schedule_pacer(now=function()clock,sleep=function(seconds){waits<<-c(waits,seconds);clock<<-clock+seconds})
  pace();clock<-clock+.25;pace();pace()
- stopifnot(identical(waits,c(1.75,2)))
+ stopifnot(identical(waits,c(4.75,5)))
+ attr(pace,'rate_limited')();pace()
+ attr(pace,'rate_limited')();pace()
+ stopifnot(identical(tail(waits,2),c(10,20)))
  limited_base<-tempfile('schedule_429_');dir.create(file.path(limited_base,'cache'),recursive=TRUE)
  limited_calls<-0L
  limited_fetch<-function(id){limited_calls<<-limited_calls+1L;stop('HTTP 429 Too Many Requests')}

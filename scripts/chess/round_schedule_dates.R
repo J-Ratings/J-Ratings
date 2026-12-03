@@ -51,27 +51,92 @@ chess_read_round_schedules <- function(base) {
  x
 }
 
-chess_schedule_pacer <- function(interval=2,now=function()proc.time()[['elapsed']],sleep=Sys.sleep) {
+chess_schedule_pacer <- function(interval=5,now=function()proc.time()[['elapsed']],sleep=Sys.sleep) {
  last<--Inf
- function(){
+ pace<-function(){
   remaining<-interval-(now()-last)
   if(is.finite(remaining)&&remaining>0)sleep(remaining)
   last<<-now()
  }
+ attr(pace,'rate_limited')<-function(){
+  interval<<-min(30,interval*2)
+  cat('[SCHEDULE] Slowing remaining requests to at least',interval,'seconds apart.\n')
+ }
+ pace
 }
 
-chess_update_round_schedules <- function(ids,base,fetch_round,fetch_tour,pace=chess_schedule_pacer()) {
+chess_schedule_retry_delay <- function(error,attempt,now=Sys.time()) {
+ message<-conditionMessage(error)
+ status<-error$status
+ if(is.null(status)){
+  hit<-regmatches(message,regexpr('\\b[45][0-9]{2}\\b',message,perl=TRUE))
+  status<-if(length(hit)&&nzchar(hit))as.integer(hit) else NA_integer_
+ }
+ transient<-(!is.na(status)&&status %in% c(408L,425L,429L,500L,502L,503L,504L)) ||
+   (is.na(status)&&grepl('connect|timeout|timed out|resolve host|network|temporar|connection reset',message,ignore.case=TRUE))
+ if(!transient)return(NA_real_)
+ delay<-30
+ if(!is.null(error$resp)){
+  header<-tryCatch(httr2::resp_header(error$resp,'retry-after'),error=function(e)NULL)
+  if(!is.null(header)){
+   seconds<-suppressWarnings(as.numeric(header))
+   if(!is.finite(seconds))seconds<-as.numeric(difftime(suppressWarnings(as.POSIXct(header,format='%a, %d %b %Y %H:%M:%S',tz='UTC')),now,units='secs'))
+   if(is.finite(seconds))delay<-max(delay,seconds)
+  }
+ }
+ delay
+}
+
+# Backfill selection uses the original published PGN ratings, not J-Ratings.
+# Keep every game of a qualifying named event within its monthly source.
+chess_major_schedule_events <- function(games,min_rating=NULL) {
+ g<-data.table::as.data.table(games)
+ if(is.null(min_rating))return(rep(TRUE,nrow(g)))
+ if(length(min_rating)!=1L||!is.finite(min_rating)||min_rating<1000||min_rating>3500)stop('Invalid major-event PGN rating cutoff.')
+ keys<-paste(g$SourceFile,g$Event,sep='\r')
+ ratings<-pmax(suppressWarnings(as.numeric(g$WhiteElo)),suppressWarnings(as.numeric(g$BlackElo)),na.rm=TRUE)
+ major<-unique(keys[is.finite(ratings)&ratings>=min_rating])
+ keys %in% major
+}
+
+chess_schedule_request <- function(fetch,retry=FALSE,sleep=Sys.sleep,cooldown=NULL,on_rate_limit=NULL) {
+ attempt<-0L
+ repeat {
+  result<-tryCatch(fetch(),error=function(e)e)
+  if(!inherits(result,'error')){
+   if(!is.null(cooldown)&&file.exists(cooldown))unlink(cooldown)
+   return(result)
+  }
+  attempt<-attempt+1L
+  delay<-chess_schedule_retry_delay(result,attempt)
+  if(!retry||is.na(delay))stop(result)
+  if(grepl('429|rate.limit',conditionMessage(result),ignore.case=TRUE)&&is.function(on_rate_limit))on_rate_limit()
+  if(!is.null(cooldown))saveRDS(Sys.time()+delay,cooldown)
+  cat(sprintf('[SCHEDULE RETRY] %s Waiting %.0f seconds before retry %d.\n',conditionMessage(result),delay,attempt));flush.console()
+  sleep(delay)
+ }
+}
+
+chess_update_round_schedules <- function(ids,base,fetch_round,fetch_tour,
+ pace=chess_schedule_pacer(interval=getOption('chess.schedule.request_interval',5)),
+ retry_transient=FALSE,sleep=Sys.sleep) {
  ids<-unique(ids[nzchar(ids)])
  known<-chess_read_round_schedules(base)
  cooldown<-file.path(base,'cache/schedule_rate_limit_until.rds')
  if(file.exists(cooldown)){
   remaining<-ceiling(as.numeric(difftime(readRDS(cooldown),Sys.time(),units='secs')))
-  if(is.finite(remaining)&&remaining>0)stop('Lichess schedule lookup is cooling down. Wait ',remaining,' seconds, then rerun; completed lookups are cached.')
+  if(is.finite(remaining)&&remaining>0){
+   if(!retry_transient)stop('Lichess schedule lookup is cooling down. Wait ',remaining,' seconds, then rerun; completed lookups are cached.')
+   cat('[SCHEDULE] Resuming after saved cooldown:',remaining,'seconds.\n');flush.console();sleep(remaining)
+  }
   unlink(cooldown)
  }
  tc_path<-file.path(base,'cache/broadcast_tc_cache.csv')
  tc<-if(file.exists(tc_path))data.table::fread(tc_path,colClasses='character',na.strings=NULL) else data.table::data.table(round_id=character(),tour_id=character())
  attempted<-character();failed<-character();requests<-0L;consecutive_failures<-0L
+ fetch<-function(fun,id)chess_schedule_request(function(){pace();requests<<-requests+1L;fun(id)},
+   retry=retry_transient,sleep=sleep,cooldown=cooldown,
+   on_rate_limit=if(isTRUE(getOption('chess.schedule.adaptive_pacing',TRUE)))attr(pace,'rate_limited') else NULL)
  repeat {
   need<-setdiff(ids,c(known$round_id,attempted))
   if(!length(need))break
@@ -80,12 +145,12 @@ chess_update_round_schedules <- function(ids,base,fetch_round,fetch_tour,pace=ch
   cat('[SCHEDULE]',length(need),'rounds still unchecked; fetching',rid,'\n');flush.console()
   result<-tryCatch({
    if(length(tour)&&!is.na(tour)&&grepl('^[A-Za-z0-9]{8,12}$',tour)){
-    pace();requests<-requests+1L;fetch_tour(tour)
+    fetch(fetch_tour,tour)
    }else{
-    pace();requests<-requests+1L;round<-fetch_round(rid)
+    round<-fetch(fetch_round,rid)
     tour<-round$tour$id
     if(is.null(tour)||!grepl('^[A-Za-z0-9]{8,12}$',tour))stop('Round has no tournament ID.')
-    pace();requests<-requests+1L;fetch_tour(tour)
+    fetch(fetch_tour,tour)
    }
   },error=function(e)e)
   if(inherits(result,'error')){
@@ -96,7 +161,7 @@ chess_update_round_schedules <- function(ids,base,fetch_round,fetch_tour,pace=ch
     saveRDS(Sys.time()+120,cooldown)
     stop('Lichess rate limit: wait at least two minutes, then rerun. Completed schedules remain cached.')
    }
-   if(consecutive_failures>=3L)stop('Three consecutive Lichess schedule lookups failed. Stop here; cached schedules are retained. Check the connection before rerunning.')
+   if(consecutive_failures>=3L&&!retry_transient)stop('Three consecutive Lichess schedule lookups failed. Stop here; cached schedules are retained. Check the connection before rerunning.')
   }else{
    consecutive_failures<-0L
    chess_cache_tour_schedule(result,base)
@@ -106,6 +171,7 @@ chess_update_round_schedules <- function(ids,base,fetch_round,fetch_tour,pace=ch
   if(length(tour)&&!is.na(tour)&&nzchar(tour))attempted<-unique(c(attempted,tc[tour_id==tour,round_id]))
  }
  cat('[SCHEDULE]',requests,'API requests;',length(failed),'failed lookups.\n')
+ attr(known,'unresolved_round_ids')<-setdiff(ids,known$round_id)
  known
 }
 
