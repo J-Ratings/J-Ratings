@@ -68,7 +68,8 @@ dir.create(MATCHES_COMBINED_DIR, recursive = TRUE, showWarnings = FALSE)
 # -----------------------------
 base_url <- "https://api.snooker.org/"
 
-header_value <- Sys.getenv("SNOOKER_API_HEADER")
+source(file.path(REPO_DIR,"scripts/snooker/api_header.R"),local=TRUE,encoding="UTF-8")
+header_value <- snooker_api_header()
 
 if (header_value == "") {
   stop(
