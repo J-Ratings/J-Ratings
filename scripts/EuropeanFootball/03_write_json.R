@@ -1,3 +1,6 @@
+source(file.path(Sys.getenv("J_RATINGS_REPO", "C:/Users/stjuk/Documents/GitHub/J-Ratings"),
+  "scripts/EuropeanFootball/club_error_alerts.R"),local=TRUE,encoding="UTF-8")
+club_with_error_sound({
 stage03_started <- proc.time()[["elapsed"]]
 # scripts/EuropeanFootball/03_write_json.R
 
@@ -184,6 +187,13 @@ if (length(miss_final) > 0) {
 
 if (length(miss_hist) > 0) {
   stop("Missing columns in history CSV: ", paste(miss_hist, collapse = ", "))
+}
+
+# Membership checks alone cannot detect invalid ratings: those clubs would
+# remain in teams.json but disappear from the displayed numeric ranking.
+if(any(!is.finite(final$Rating)))stop('Non-finite club ratings in calculation output. Recalculate before exporting; website files not changed.')
+for(column in c('HomeRating_Before','AwayRating_Before','HomeRating_After','AwayRating_After')){
+  if(any(!is.finite(ghist[[column]])))stop('Non-finite ',column,' in match history. Recalculate before exporting; website files not changed.')
 }
 
 # -----------------------------
@@ -1567,3 +1577,5 @@ if (interactive()) beep()
 # Preserve explicit shootout decisions, including frozen historical exports.
 source(file.path(repo_dir, "scripts/football/export_decisions.R"))
 enrich_football_export_decisions(repo_dir, "EuropeanFootball")
+
+})

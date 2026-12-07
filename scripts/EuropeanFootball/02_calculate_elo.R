@@ -1,3 +1,6 @@
+source(file.path(Sys.getenv("J_RATINGS_REPO", "C:/Users/stjuk/Documents/GitHub/J-Ratings"),
+  "scripts/EuropeanFootball/club_error_alerts.R"),local=TRUE,encoding="UTF-8")
+club_with_error_sound({
 stage02_started <- proc.time()[["elapsed"]]
 
 library(data.table)
@@ -126,6 +129,7 @@ COUNTRY_TIER_SEED_MAP <- setNames(
 )
 
 RETRO_GAMES_N <- 50L
+source(file.path(repo_dir,'scripts/EuropeanFootball/club_entry_seeds.R'),local=TRUE,encoding='UTF-8')
 
 # -----------------------------
 # Helpers
@@ -335,7 +339,7 @@ if (length(missing_cols) > 0) {
 
 dt[, Country := trimws(as.character(Country))]
 dt[, Competition := trimws(as.character(Competition))]
-dt[, CompetitionType := tolower(trimws(as.character(CompetitionType)))]
+dt[, CompetitionType := club_competition_type(CompetitionType)]
 dt[, Tier := as.integer(Tier)]
 dt[, League  := trimws(as.character(League))]
 dt[, Source := if ("Source" %in% names(dt)) trimws(as.character(Source)) else NA_character_]
@@ -632,6 +636,10 @@ if (nrow(bad_tier_rows) > 0) {
 # Upcoming fixtures
 # -----------------------------
 
+# Use the same domestic coverage (including known fixture affiliation) that the
+# cup/continental eligibility checks use, before unscored games are filtered.
+DOMESTIC_ENTRY_SEEDS <- club_domestic_entry_seeds(dt)
+
 upcoming_fixtures <- dt[
   !is.na(Date) &
     !is.na(Home) & Home != "" &
@@ -762,10 +770,14 @@ run_elo <- function(dt_input,
   state_envs <- list(ratings=ratings_env, games=games_env, first_league=first_league_env,
                     first_tier=first_tier_env, first_date=first_date_env, entry_rating=entry_rating_env)
   if (!is.null(initial_state)) {
+    if(!all(vapply(initial_state$ratings,function(x)length(x)==1L&&is.finite(x),logical(1))))
+      stop('The saved checkpoint contains invalid ratings; do not resume it.')
     for (nm in names(state_envs)) list2env(initial_state[[nm]], envir=state_envs[[nm]])
   }
   snapshot_state <- function() lapply(state_envs, as.list, all.names=TRUE)
   boundary_state <- initial_state
+  club_validate_entries(dt_input,DOMESTIC_ENTRY_SEEDS,existing=ls(ratings_env,all.names=TRUE),
+    entry_mode=entry_mode,retro_start_map=retro_start_map)
   
   HomeVec <- dt_input$HomeKey
   AwayVec <- dt_input$AwayKey
@@ -812,39 +824,27 @@ run_elo <- function(dt_input,
     away_first <- !away_exists
     
     if (home_first) {
-      home_entry <- if (entry_mode == "seed") {
-        seed_i
-      } else {
-        if (!is.null(retro_start_map) && home %in% names(retro_start_map)) {
-          as.numeric(retro_start_map[[home]])
-        } else {
-          seed_i
-        }
-      }
+      home_start <- club_resolve_entry(home,date_i,seed_i,league_i,tier_i,
+        DOMESTIC_ENTRY_SEEDS,entry_mode,retro_start_map)
+      home_entry <- home_start$rating
       
       assign(home, home_entry, envir = ratings_env)
       assign(home, 0L, envir = games_env)
-      assign(home, league_i, envir = first_league_env)
-      assign(home, tier_i, envir = first_tier_env)
+      assign(home, home_start$league, envir = first_league_env)
+      assign(home, home_start$tier, envir = first_tier_env)
       assign(home, date_i, envir = first_date_env)
       assign(home, home_entry, envir = entry_rating_env)
     }
     
     if (away_first) {
-      away_entry <- if (entry_mode == "seed") {
-        seed_i
-      } else {
-        if (!is.null(retro_start_map) && away %in% names(retro_start_map)) {
-          as.numeric(retro_start_map[[away]])
-        } else {
-          seed_i
-        }
-      }
+      away_start <- club_resolve_entry(away,date_i,seed_i,league_i,tier_i,
+        DOMESTIC_ENTRY_SEEDS,entry_mode,retro_start_map)
+      away_entry <- away_start$rating
       
       assign(away, away_entry, envir = ratings_env)
       assign(away, 0L, envir = games_env)
-      assign(away, league_i, envir = first_league_env)
-      assign(away, tier_i, envir = first_tier_env)
+      assign(away, away_start$league, envir = first_league_env)
+      assign(away, away_start$tier, envir = first_tier_env)
       assign(away, date_i, envir = first_date_env)
       assign(away, away_entry, envir = entry_rating_env)
     }
@@ -879,6 +879,8 @@ run_elo <- function(dt_input,
     
     Sh <- HomeScoreVec[i]
     Sa <- AwayScoreVec[i]
+    if(!all(is.finite(c(Rh,Ra,Kh,Ka,Sh,Sa))))stop('Invalid Elo input at match ',i,' on ',date_i,
+      '; refusing to propagate missing ratings.')
     
     Rh_new <- Rh + Kh * (Sh - Eh)
     Ra_new <- Ra + Ka * (Sa - Ea)
@@ -951,6 +953,7 @@ run_elo <- function(dt_input,
     FirstMatchDate = as.Date(as.numeric(unlist(mget(teams, envir = first_date_env))), origin = "1970-01-01"),
     EntryRating = as.numeric(unlist(mget(teams, envir = entry_rating_env)))
   )
+  if(any(!is.finite(final_ratings$Rating)))stop('Non-finite final ratings; outputs not written.')
   
   setorder(final_ratings, -Rating, Country, Team)
   final_ratings[, Rating := round(Rating, 0)]
@@ -1207,3 +1210,5 @@ if (interactive()) beep()
 stage02_seconds <- proc.time()[["elapsed"]] - stage02_started
 cat("02 total elapsed:", round(stage02_seconds, 1), "seconds\n")
 writeLines(paste(format(Sys.time()), "elapsed_seconds", stage02_seconds), file.path(OUT_DIR, "stage_02_latest_timing.txt"))
+
+})
