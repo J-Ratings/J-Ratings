@@ -41,7 +41,7 @@ tictoc::tic("TOTAL SCRIPT")
 # Date window (inclusive)+
 # -----------------------------
 RUN_START_DATE <- as.Date(getOption("chess.prepare.start", "1840-01-01"))
-RUN_END_DATE   <- as.Date(getOption("chess.prepare.end", "2026-12-31"))
+RUN_END_DATE   <- as.Date(getOption("chess.prepare.end", sprintf("%s-12-31", format(Sys.Date(), "%Y"))))
 if (is.null(prepare_only_dir) && (!is.null(getOption("chess.prepare.start")) || !is.null(getOption("chess.prepare.end")))) stop("Preparation-only date options cannot be used for incremental ratings.")
 
 

@@ -12,6 +12,7 @@
 #   - Collection
 #   - SourceFile
 #   - RelPath
+#   - OriginalDT (preserve publication dates and partial date precision)
 #
 # Notes:
 #   - Recursively scans all subfolders under sgf_root
@@ -76,6 +77,19 @@ extract_prop <- function(txt, prop) {
 }
 
 normalise_sgf_date <- function(x) {
+  if (is.na(x) || x == "") return(NA_character_)
+  # Prefer the playing date when DT includes a later publication annotation.
+  # With only a publication month, use the usual first-of-month proxy.
+  x <- str_trim(x)
+  x <- str_remove(x, regex("^published\\s*:?\\s*(?=[0-9])", ignore_case = TRUE))
+  x <- str_remove(x, regex("\\s*[(\\{]\\s*publi(?:cation|shed)\\b[^)}]*[)}]\\s*$",
+                           ignore_case = TRUE))
+  if (str_detect(x, "^\\d{4}-\\d{2}$") && !str_detect(x, "-(0[1-9]|1[0-2])$"))
+    return(NA_character_)
+  parse_sgf_date_core(x)
+}
+
+parse_sgf_date_core <- function(x) {
   if (is.na(x) || x == "") return(NA_character_)
   
   x <- str_trim(x)
@@ -546,6 +560,17 @@ parse_one_sgf <- function(path, root_dir) {
   )
   
   date_raw <- extract_prop(txt, "DT")
+  # Only apply these additional checks to newly recovered publication rows.
+  # Leave previously imported games and the existing komi policy unchanged.
+  previous_date <- parse_sgf_date_core(date_raw)
+  recovered <- !is.na(date_raw) && str_detect(date_raw, regex("publi", ignore_case=TRUE)) &&
+      is.na(previous_date)
+  if (recovered) {
+    header <- str_split(txt, ";\\s*[BW]\\[", n=2)[[1]][1]
+    ha <- extract_prop(header, "HA")
+    if ((!is.na(ha) && ha != "0") || !is.na(extract_prop(header, "OH")) ||
+        str_detect(header, "\\bA[BW]\\s*\\[")) return(tibble())
+  }
   black    <- extract_prop(txt, "PB")
   white    <- extract_prop(txt, "PW")
   result   <- extract_prop(txt, "RE")
@@ -563,7 +588,10 @@ parse_one_sgf <- function(path, root_dir) {
     Round      = clean_text(round_no),
     Collection = get_collection(rel_path),
     SourceFile = basename(path),
-    RelPath    = rel_path
+    RelPath    = rel_path,
+    PreviousDate = previous_date,
+    RecoveredPublication = recovered,
+    OriginalDT = date_raw
   )
 }
 
@@ -643,7 +671,13 @@ games <- games_raw %>%
   filter(
     is_trusted_komi(KM, Date)
   ) %>%
-  distinct(Date, Black, White, ResultCode, .keep_all = TRUE) %>%
+  # Prefer an existing dated record over a newly recovered month on ties.
+  arrange(RecoveredPublication) %>%
+  # Games in one playing month can have different original publication dates.
+  # Preserve those distinctions (e.g. Yomiuri games 3 and 5, September 1946).
+  mutate(DedupDate = coalesce(PreviousDate, as.character(Date))) %>%
+  distinct(DedupDate, Black, White, ResultCode, .keep_all = TRUE) %>%
+  select(-RecoveredPublication, -PreviousDate, -DedupDate) %>%
   arrange(Date, Black, White, ResultCode, RelPath)
 
 # ------------------------------------------------------------

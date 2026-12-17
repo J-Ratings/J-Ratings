@@ -32,6 +32,11 @@ RUN_END_DATE   <- as.Date("2025-12-31")
 # -----------------------------
 # Settings
 # -----------------------------
+# Zero-komi only. Matched colour reversals within 365 days estimated
+# 136 Elo (180 days: 139, 730 days: 140). Use 0 to reproduce old model.
+ZERO_KOMI_BLACK_ELO <- getOption("go.zero_komi_black_elo", 0)
+stopifnot(is.numeric(ZERO_KOMI_BLACK_ELO), length(ZERO_KOMI_BLACK_ELO)==1L,
+          is.finite(ZERO_KOMI_BLACK_ELO))
 K_NORMAL <- 20
 K_NEW    <- 40
 K_NEW_GAMES <- 100L       
@@ -124,6 +129,15 @@ apply_name_fixes <- function(x, fixes_tbl) {
   if (nrow(fixes_tbl) == 0) return(x)
   idx <- match(x, fixes_tbl$from_name)
   ifelse(!is.na(idx), fixes_tbl$to_name[idx], x)
+}
+
+clean_name <- function(x) {
+  x <- as.character(x)
+  x <- str_replace_all(x, "\u00A0", " ")
+  x <- str_replace_all(x, "\\s+", " ")
+  x <- str_trim(x)
+  x[x == ""] <- NA_character_
+  x
 }
 
 has_space_in_name <- function(x) {
@@ -316,11 +330,13 @@ run_elo <- function(games_df,
     Kb <- Kb_base * wb
     Kw <- Kw_base * ww
     
-    Eb <- expected_score(Rb, Rw)
+    # Change only the expectation. The bonus never enters stored ratings.
+    bonus <- if (isTRUE(games_df$KM[i] == 0)) ZERO_KOMI_BLACK_ELO else 0
+    Eb <- expected_score(Rb + bonus, Rw)
     Ew <- 1 - Eb
     
-    Rb_new <- update_elo(Rb, Rw, result_black, Kb)
-    Rw_new <- update_elo(Rw, Rb, result_white, Kw)
+    Rb_new <- Rb + Kb * (result_black - Eb)
+    Rw_new <- Rw + Kw * (result_white - Ew)
     
     gb_new <- gb + 1L
     gw_new <- gw + 1L
@@ -375,6 +391,7 @@ run_elo <- function(games_df,
     ResultCode = out_ResultCode,
     Event = out_Event,
     GameKey = out_GameKey,
+    BlackBonus = ifelse(games_df$KM %in% 0, ZERO_KOMI_BLACK_ELO, 0),
     
     BlackFirstAppearance = out_BlackFirst,
     WhiteFirstAppearance = out_WhiteFirst,
@@ -396,6 +413,8 @@ run_elo <- function(games_df,
   ) %>%
     filter(valid_row)
   
+  if (entry_mode == "retro") game_history$BlackBonus <- NULL
+
   # Final ratings output
   players <- names(ratings)
   
@@ -467,7 +486,7 @@ build_perf_start_map <- function(pass1_history,
   black_long <- pass1_history %>%
     transmute(
       Player = Black,
-      OppRating = Rw_Before,
+      OppRating = Rw_Before - BlackBonus,
       OppGames = Gw_Before,
       Score = if_else(str_starts(ResultCode, "B"), 1, 0),
       Date = Date
@@ -476,7 +495,7 @@ build_perf_start_map <- function(pass1_history,
   white_long <- pass1_history %>%
     transmute(
       Player = White,
-      OppRating = Rb_Before,
+      OppRating = Rb_Before + BlackBonus,
       OppGames = Gb_Before,
       Score = if_else(str_starts(ResultCode, "W"), 1, 0),
       Date = Date
@@ -515,7 +534,7 @@ pass1 <- run_elo(
   pass_label = "Pass 1 (all start at 3000)"
 )
 
-write_csv(pass1$history, history_file_pass1)
+write_csv(select(pass1$history, -BlackBonus), history_file_pass1)
 
 final_pass1 <- pass1$final %>%
   mutate(

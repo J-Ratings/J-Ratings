@@ -1,0 +1,81 @@
+name: Update chess ratings
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+      timezone: Europe/London
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish after validation (requires CHESS_PUBLISH_ENABLED)
+        type: boolean
+        default: false
+
+concurrency:
+  group: jratings-data-update-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  chess:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.CHESS_PUBLISH_ENABLED == 'true')
+    runs-on: windows-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - name: Install calculation dependencies
+        run: python -m pip install requests boto3 zstandard python-chess
+      - name: Install R binaries
+        shell: Rscript {0}
+        run: |
+          packages <- c("stringdist","dplyr","readr","lubridate","stringr","purrr",
+                        "ggplot2","data.table","httr2","jsonlite","stringi","tictoc","beepr")
+          install.packages(packages, repos="https://cloud.r-project.org", type="binary")
+          stopifnot(all(vapply(packages, requireNamespace, logical(1), quietly=TRUE)))
+      # Only public tournament files go into Actions cache.
+      - uses: actions/cache@v4
+        with:
+          path: Chess/pipeline_data/daily_trials/broadcast_cache
+          key: chess-public-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: chess-public-v1-
+      - name: Calculate and validate
+        id: update
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CHESS_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CHESS_SECRET_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.CHESS_REGION }}
+          CHESS_ENDPOINT: ${{ vars.CHESS_ENDPOINT }}
+          CHESS_BUCKET: ${{ vars.CHESS_BUCKET }}
+          CHESS_PUBLISH: ${{ vars.CHESS_PUBLISH_ENABLED == 'true' && (github.event_name == 'schedule' || inputs.publish) }}
+          PYTHONUTF8: '1'
+        run: python -u scripts/chess/chess_action.py action
+      - name: Publish changed chess data and request Pages deployment
+        if: steps.update.outputs.ready == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- Chess/data Chess/chess-name-labels.js .github/chess-export.sha256
+          if git diff --cached --quiet; then
+            echo "No chess website changes."
+            exit 0
+          fi
+          git commit -m "Refresh chess ratings"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run deploy_public_site.yml --ref main
