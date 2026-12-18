@@ -455,6 +455,7 @@ body,
       <label for="era" style="margin-left:auto">Year:</label>
       <select id="era">
         <option value="live" selected>Live</option>
+        <option value="history" disabled>Historical years…</option>
       </select>
 
       <label for="country">FED:</label>
@@ -868,6 +869,28 @@ populateCountrySelect();
 applyFilter();
 }
 
+let historyLoading = false;
+async function loadYears() {
+  const sel = document.getElementById('era');
+  const status = sel.querySelector('[value="history"]');
+  if (!status || historyLoading) return;
+  historyLoading = true;
+  status.textContent = 'Loading years…';
+  try {
+    const res = await fetch(ERA_STARTS_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('Failed to load era_starts.json');
+    const data = await res.json();
+    state.eraStarts = data.filter(d => d && d.id && d.era && Number.isFinite(+d.elo));
+    populateEraSelect();
+    status.remove();
+  } catch (err) {
+    status.textContent = 'Reopen to retry loading years';
+    console.error(err);
+  } finally {
+    historyLoading = false;
+  }
+}
+
 function populateEraSelect() {
   const sel = document.getElementById('era');
 
@@ -1007,18 +1030,15 @@ function setupCompareButton() {
 
 async function load() {
   try {
-    const [playersRes, eraRes, metaRes, birthYears] = await Promise.all([
+    const [playersRes, metaRes, birthYears] = await Promise.all([
       fetch(DATA_URL, { cache: 'no-cache' }),
-      fetch(ERA_STARTS_URL, { cache: 'no-cache' }),
       fetch(META_URL, { cache: 'no-cache' }),
       fetch(BIRTH_YEARS_URL, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
     ]);
 
     if (!playersRes.ok) throw new Error('Failed to load players.json');
-    if (!eraRes.ok) throw new Error('Failed to load era_starts.json');
 
     const playersData = await playersRes.json();
-    const eraData = await eraRes.json();
 
     state.meta = metaRes.ok ? await metaRes.json() : null;
     state.birthYears = birthYears || {};
@@ -1067,11 +1087,6 @@ async function load() {
         );
     }
 
-    state.eraStarts = Array.isArray(eraData)
-      ? eraData.filter(d => d && d.id && d.era && Number.isFinite(+d.elo))
-      : [];
-
-    populateEraSelect();
     rebuildRowsFromMode();
   } catch (err) {
     const asofEl = document.getElementById('asof');
@@ -1098,6 +1113,9 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('era').addEventListener('change', rebuildRowsFromMode);
+  for (const event of ['pointerenter', 'pointerdown', 'focus', 'keydown']) {
+    document.getElementById('era').addEventListener(event, loadYears);
+  }
   document.getElementById('country').addEventListener('change', applyFilter);
   document.getElementById('gender').addEventListener('change', applyFilter);
   document.getElementById('q').addEventListener('input', applyFilter);
