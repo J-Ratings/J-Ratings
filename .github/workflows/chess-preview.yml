@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   preview:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.CHESS_DAILY_PREVIEW == 'true')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.CHESS_DAILY_PREVIEW == 'true' || vars.CHESS_DAILY_PUBLISH == 'true')
     runs-on: windows-latest
     timeout-minutes: 110
     env:
@@ -58,8 +58,16 @@ jobs:
           path: Chess/pipeline_data/compact_trials/broadcast_cache
           key: compact-chess-public-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: compact-chess-public-v1-
-      - name: Calculate and validate without publishing
-        run: python -B -u scripts/chess/compact/run.py live --require-preview
+      - name: Calculate, validate and stage public Chess files
+        run: python -B -u scripts/chess/compact/run.py live --require-preview --stage-public
+      - name: Supply validated Chess data to Pages
+        if: vars.CHESS_DAILY_PUBLISH == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-public-${{ github.run_attempt }}
+          path: Chess/pipeline_data/compact_trials/public-overlay/
+          if-no-files-found: error
+          retention-days: 7
       - name: Save completed public tournament downloads
         if: always() && hashFiles('Chess/pipeline_data/compact_trials/broadcast_cache/**/*.pgn') != ''
         uses: actions/cache/save@v4

@@ -1,11 +1,12 @@
 # Compact Chess preview
 
 Run from the J-Ratings folder using Python 3.12 and the existing Chess R installation.
-This is a local preview. It never publishes or modifies the confirmed baseline.
+Local runs never publish or modify the confirmed baseline.
 
-## Optional hosted preview
+## Hosted preview and Pages publishing
 
-The local read-only workflow is `.github/workflows/chess-preview.yml`.
+The read-only calculation workflow is `.github/workflows/chess-preview.yml`.
+The original template predates Pages integration. Do not copy it over the workflow.
 Keep the old publisher disabled. Include the compact scripts,
 `seal.cjs` and `chess-seed.enc` with the existing Chess code and confirmed
 website files. Only the encrypted bundle belongs with the code. Never
@@ -26,6 +27,19 @@ This draft does not persist newly advanced seeds between hosted runs.
 Leave CHESS_DAILY_PREVIEW unset unless you want a daily validation run
 at 04:00 London time. Hosted runs may consume billable runner minutes.
 No scheduled run is needed for the initial test.
+
+After the preview passes, push the calculation and deployment workflow changes
+and compact Python files together. Wait for the ordinary site deployment to
+finish. Set the repository Actions variable `CHESS_DAILY_PUBLISH` to `true`
+and manually run **Validate compact Chess update** on main. This variable
+also enables the daily 04:00 London run. Leave the legacy
+`CHESS_PUBLISH_ENABLED` unset. The calculation uploads only the staged public
+JSON and manifest. The separate **Deploy filtered public site** workflow
+applies that artifact before filtering the website. It never commits data.
+Subsequent pushes reuse the newest successful matching export. Artifacts
+expire after seven days. Without a usable export, deployments stop until
+another successful Chess run. Disabling CHESS_DAILY_PUBLISH makes the next
+deployment use the checked-in Chess files again, which may be older.
 
 ## December regression
 
@@ -96,7 +110,7 @@ provisional month from the same seed. The remove list records obsolete files
 for future deployment logic. No files are removed from the site.
 
 The preview requires a confirmed website for files outside the previous overlay.
-It does not yet publish changes or refresh yearly
+The compact exporter does not refresh yearly
 snapshots, era starts, display-name labels or birth-year indexes. Keep using
 the normal local workflow for official monthly updates and historical changes.
 The trial comparison only covers the generated overlay. Do not upload the seed.

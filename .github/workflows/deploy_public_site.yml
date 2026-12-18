@@ -5,6 +5,10 @@ on:
     branches:
       - main
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Validate compact Chess update"]
+    branches: [main]
+    types: [completed]
 
 permissions:
   contents: read
@@ -13,16 +17,54 @@ permissions:
   actions: read
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'workflow_run' && (github.event.workflow_run.conclusion != 'success' || vars.CHESS_DAILY_PUBLISH != 'true') && 'chess-no-deploy' || 'pages' }}
   cancel-in-progress: true
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && vars.CHESS_DAILY_PUBLISH == 'true')
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Find latest successful Chess export from main
+        if: vars.CHESS_DAILY_PUBLISH == 'true'
+        id: chess
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const repo = context.repo;
+            const runs = await github.rest.actions.listWorkflowRuns({
+              ...repo, workflow_id: 'chess-preview.yml', branch: 'main', status: 'success', per_page: 30
+            });
+            for (const run of runs.data.workflow_runs) {
+              if (run.head_repository?.full_name !== context.payload.repository.full_name ||
+                  !['schedule','workflow_dispatch'].includes(run.event)) continue;
+              const name = 'chess-public-' + run.run_attempt;
+              const result = await github.rest.actions.listWorkflowRunArtifacts({...repo, run_id: run.id});
+              if (!result.data.artifacts.some(a => a.name === name && !a.expired)) continue;
+              core.setOutput('run', String(run.id));
+              core.setOutput('name', name);
+              return;
+            }
+            core.setFailed('No current Chess export. Run Validate compact Chess update on main first.');
+
+      - name: Download public Chess files
+        if: steps.chess.outputs.run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.chess.outputs.name }}
+          run-id: ${{ steps.chess.outputs.run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/chess-public
+
+      - name: Apply verified Chess files to this build only
+        if: steps.chess.outputs.run != ''
+        run: python scripts/chess/compact/public_overlay.py
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

@@ -151,7 +151,10 @@ def main():
     cli.add_argument("mode",choices=("seed","replay","calculate","live","rollover"))
     cli.add_argument("--previous",type=Path,help="Previous successful local preview to simulate as yesterday's site")
     cli.add_argument("--require-preview",action="store_true",help="Fail if no completed preview was generated")
+    cli.add_argument("--stage-public",action="store_true")
     args=cli.parse_args()
+    if args.stage_public and (args.mode!="live" or args.previous or not args.require_preview):
+        cli.error("Staging requires live --require-preview without --previous")
     WORK.mkdir(parents=True,exist_ok=True)
     if args.mode=="seed":
         seed()
@@ -203,6 +206,9 @@ def main():
     validate_preview(run)
     if args.mode!="live":
         compare(trial,run)
+    if args.stage_public:
+        from public_overlay import stage
+        stage(baseline,run,WORK/"public-overlay",Path(__file__).with_name("chess-seed.enc"))
     print("Local preview only. No website files changed.")
 
 
