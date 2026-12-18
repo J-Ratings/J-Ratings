@@ -1,0 +1,68 @@
+name: Validate compact Chess update
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * *'
+      timezone: Europe/London
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compact-chess-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.CHESS_DAILY_PREVIEW == 'true')
+    runs-on: windows-latest
+    timeout-minutes: 110
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/chess
+            Chess/data
+            flags
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install calculation dependencies
+        run: python -m pip install requests zstandard python-chess
+      - name: Restore and verify private seed
+        env:
+          CHESS_SEED_KEY: ${{ secrets.CHESS_SEED_KEY }}
+        run: |
+          if (-not $env:CHESS_SEED_KEY) { throw 'Missing Actions secret CHESS_SEED_KEY' }
+          python -B scripts/chess/compact/bundle.py restore
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - name: Install R packages
+        shell: Rscript {0}
+        run: |
+          packages <- c("stringdist","dplyr","readr","lubridate","stringr","purrr",
+                        "ggplot2","data.table","httr2","jsonlite","stringi","tictoc","beepr")
+          install.packages(packages, repos="https://cloud.r-project.org", type="binary")
+          stopifnot(all(vapply(packages, requireNamespace, logical(1), quietly=TRUE)))
+      - name: Restore public tournament downloads only
+        uses: actions/cache/restore@v4
+        with:
+          path: Chess/pipeline_data/compact_trials/broadcast_cache
+          key: compact-chess-public-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: compact-chess-public-v1-
+      - name: Calculate and validate without publishing
+        run: python -B -u scripts/chess/compact/run.py live --require-preview
+      - name: Save completed public tournament downloads
+        if: always() && hashFiles('Chess/pipeline_data/compact_trials/broadcast_cache/**/*.pgn') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: Chess/pipeline_data/compact_trials/broadcast_cache
+          key: compact-chess-public-v1-${{ github.run_id }}-${{ github.run_attempt }}
