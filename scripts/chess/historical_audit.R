@@ -1,5 +1,13 @@
 # Source from the J-Ratings root. No network access, Elo calculations or edits to inputs.
 audit_sound <- function(success) {
+  if (requireNamespace("beepr", quietly=TRUE)) {
+    played <- tryCatch({
+      warning_file <- file.path(Sys.getenv("WINDIR"), "Media", "Windows Exclamation.wav")
+      beepr::beep(if (success) "ping" else if (file.exists(warning_file)) warning_file else "ready")
+      TRUE
+    }, warning=function(w) FALSE, error=function(e) FALSE)
+    if (played) return(invisible(NULL))
+  }
   if (.Platform$OS.type == "windows") {
     sound <- if (success) "Windows Ding.wav" else "Windows Exclamation.wav"
     command <- sprintf("(New-Object System.Media.SoundPlayer (Join-Path $env:WINDIR 'Media/%s')).PlaySync()", sound)

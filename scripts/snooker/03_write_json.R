@@ -1,3 +1,5 @@
+source("scripts/snooker/timed_run.R", local = TRUE)
+snooker_timed("Snooker JSON export", {
 library(dplyr)
 library(readr)
 library(jsonlite)
@@ -396,120 +398,21 @@ hist_long <- bind_rows(
 # -----------------------------
 # Historical world rank
 #
-# Rank is calculated at each match timestamp.
-# This walks forward through time and keeps current player state.
-# -----------------------------
-cat("Building historical world ranks...\n")
-
-rank_dt <- as.data.table(hist_long)
-rank_dt[, date := as.Date(date)]
-rank_dt[, datetime := as.POSIXct(datetime, tz = "UTC")]
-setorder(rank_dt, datetime, match_id, PlayerID)
-
-rank_times <- sort(unique(rank_dt$datetime))
-inactive_days_int <- as.integer(round(ACTIVE_YEARS * 365.25))
-
-state <- data.table(
-  PlayerID = character(),
-  PlayerName = character(),
-  rating = numeric(),
-  cum_frames = numeric(),
-  date = as.Date(character())
-)
-
-setkey(state, PlayerID)
-
-rank_rows <- vector("list", length(rank_times))
-
-for (i in seq_along(rank_times)) {
-  t <- rank_times[i]
-  cutoff_date <- as.Date(t) - inactive_days_int
-  
-  updates <- rank_dt[datetime == t]
-  
-  if (nrow(updates) > 0L) {
-    setorder(updates, PlayerID, datetime, match_id)
-    updates <- updates[, .SD[.N], by = PlayerID]
-    
-    updates_state <- updates[, .(
-      PlayerID,
-      PlayerName,
-      rating,
-      cum_frames,
-      date
-    )]
-    
-    setkey(updates_state, PlayerID)
-    
-    state[updates_state, `:=`(
-      PlayerName = i.PlayerName,
-      rating = i.rating,
-      cum_frames = i.cum_frames,
-      date = i.date
-    )]
-    
-    new_players <- updates_state[!state, on = "PlayerID"]
-    
-    if (nrow(new_players) > 0L) {
-      state <- rbindlist(
-        list(state, new_players),
-        use.names = TRUE,
-        fill = TRUE
-      )
-      setkey(state, PlayerID)
-    }
-  }
-  
-  current_ratings <- state[
-    is.finite(rating) &
-      is.finite(cum_frames) &
-      cum_frames >= MIN_LIST_FRAMES &
-      !is.na(date) &
-      date >= cutoff_date
-  ]
-  
-  if (nrow(current_ratings) > 0L) {
-    setorder(current_ratings, -rating, PlayerName, PlayerID)
-    current_ratings[, rank := frank(-rating, ties.method = "min")]
-    current_ratings[, rank_time := t]
-    
-    rank_rows[[i]] <- current_ratings[, .(
-      PlayerID,
-      rank_time,
-      rank = as.integer(rank)
-    )]
-  } else {
-    rank_rows[[i]] <- data.table(
-      PlayerID = character(),
-      rank_time = as.POSIXct(character(), tz = "UTC"),
-      rank = integer()
-    )
-  }
-  
-  if (i %% 500L == 0L) {
-    cat("Rank timestamps processed:", i, "of", length(rank_times), "\n")
-  }
-}
-
-rank_tbl <- rbindlist(rank_rows, use.names = TRUE, fill = TRUE)
-
-hist_long <- hist_long %>%
-  left_join(
-    as_tibble(rank_tbl),
-    by = c("PlayerID" = "PlayerID", "datetime" = "rank_time")
-  )
-
-cat("Historical rank rows:", nrow(rank_tbl), "\n")
+source(file.path(REPO_DIR, "scripts/snooker/historical_ranks.R"), local = TRUE)
+rank_cache <- file.path(tools::R_user_dir("J-Ratings", "cache"), "snooker-ranks-v1.rds")
+hist_long$rank <- snooker_ranks(hist_long, MIN_LIST_FRAMES, ACTIVE_YEARS, rank_cache)
 
 # -----------------------------
 # Daily history per player
 # history = last post-match rating on each day
 # -----------------------------
-hist_daily <- hist_long %>%
-  arrange(PlayerID, datetime, match_id) %>%
-  group_by(PlayerID, date) %>%
-  slice_tail(n = 1) %>%
-  ungroup()
+# hist_long is already ordered by player, timestamp and match ID.
+hist_daily <- hist_long[!duplicated(hist_long[c("PlayerID", "date")], fromLast = TRUE), ]
+history_rows <- split(seq_len(nrow(hist_daily)), hist_daily$PlayerID)
+rows_for <- function(index, id) {
+  rows <- index[[id]]
+  if (is.null(rows)) integer() else rows
+}
 
 # -----------------------------
 # Peak per player
@@ -575,8 +478,7 @@ all_ids <- players_tbl$id
 n_history_written <- 0L
 
 for (pid in all_ids) {
-  history_df <- hist_daily %>%
-    filter(PlayerID == pid) %>%
+  history_df <- hist_daily[rows_for(history_rows, pid), ] %>%
     arrange(date, datetime, match_id) %>%
     transmute(
       date = format(as.Date(date), "%Y-%m-%d"),
@@ -618,10 +520,10 @@ cat("Wrote history files:", n_history_written, "\n")
 rank_lookup_games <- hist_long %>%
   select(PlayerID, datetime, rank) %>%
   filter(!is.na(rank)) %>%
-  arrange(PlayerID, datetime) %>%
-  group_by(PlayerID, datetime) %>%
-  slice_tail(n = 1) %>%
-  ungroup()
+  distinct(PlayerID, datetime, .keep_all = TRUE)
+rank_rows <- split(seq_len(nrow(rank_lookup_games)), rank_lookup_games$PlayerID)
+# Build both sides of the match index once instead of scanning all matches per player.
+match_rows <- split(rep(seq_len(nrow(mhist)), 2L), c(mhist$PlayerA_ID, mhist$PlayerB_ID))
 
 n_games_written <- 0L
 
@@ -631,8 +533,7 @@ for (pid in all_ids) {
   # Past matches
   # ==========================================================
   
-  past_df <- mhist %>%
-    filter(PlayerA_ID == pid | PlayerB_ID == pid) %>%
+  past_df <- mhist[sort(unique(rows_for(match_rows, pid))), ] %>%
     arrange(desc(MatchDate), desc(MatchID)) %>%
     mutate(
       season = EventSeason,
@@ -675,8 +576,7 @@ for (pid in all_ids) {
       )
     ) %>%
     left_join(
-      rank_lookup_games %>%
-        filter(PlayerID == pid) %>%
+      rank_lookup_games[rows_for(rank_rows, pid), ] %>%
         select(datetime, rank),
       by = c("MatchDate" = "datetime")
     ) %>%
@@ -896,4 +796,4 @@ for (pid in all_ids) {
 
 cat("Wrote games files:", n_games_written, "\n")
 cat("Done.\n")
-utils::alarm()
+})
