@@ -2,10 +2,18 @@
 audit_sound <- function(success) {
   if (requireNamespace("beepr", quietly=TRUE)) {
     played <- tryCatch({
-      warning_file <- file.path(Sys.getenv("WINDIR"), "Media", "Windows Exclamation.wav")
-      beepr::beep(if (success) "ping" else if (file.exists(warning_file)) warning_file else "ready")
+      wav <- if (success) system.file("sounds","microwave_ping_mono.wav",package="beepr") else
+        file.path(Sys.getenv("WINDIR"), "Media", "Windows Exclamation.wav")
+      clip <- audio::load.wave(wav)
+      for (i in seq_len(if (success) 2L else 1L)) {
+        audio::wait(audio::play(clip), timeout=4)
+        if (i==1L && success) Sys.sleep(0.25)
+      }
       TRUE
-    }, warning=function(w) FALSE, error=function(e) FALSE)
+    }, error=function(e) {
+      message("Audio fallback: ",conditionMessage(e))
+      FALSE
+    })
     if (played) return(invisible(NULL))
   }
   if (.Platform$OS.type == "windows") {
