@@ -8,7 +8,7 @@ from pathlib import Path
 import bundle
 import update
 
-work = update.ROOT/update.BASE/'rebuilds/reviewed_november_adb6eb51'
+work = update.ROOT/update.BASE/'rebuilds/reviewed_november_ed7291fc'
 site = update.ROOT/update.DATA
 checkpoint = update.ROOT/update.BASE/'Elo/checkpoint_latest_chess.rds'
 backup = work/'previous_site'
@@ -44,7 +44,7 @@ def refresh():
             update.WORK=trials
         seed=temp/'seed'
         summary=update.read(seed/'baseline.json')
-        expected={'classical':1244710,'rapid':80689,'blitz':64354,'freestyle':1509}
+        expected={'classical':1215182,'rapid':80689,'blitz':64354,'freestyle':1509}
         if summary['month']!='2026-11' or {k:v['rows'] for k,v in summary['pools'].items()}!=expected:
             raise RuntimeError('Rebuilt seed has unexpected counts or month')
         bundle.pack(seed,temp/'verified.enc')

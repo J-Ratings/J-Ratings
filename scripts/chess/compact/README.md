@@ -36,9 +36,15 @@ also enables the daily 04:00 London run. Leave the legacy
 `CHESS_PUBLISH_ENABLED` unset. The calculation uploads only the staged public
 JSON and manifest. The separate **Deploy filtered public site** workflow
 applies that artifact before filtering the website. It never commits data.
-Subsequent pushes reuse the newest successful matching export. Artifacts
-expire after seven days. Without a usable export, deployments stop until
-another successful Chess run. Disabling CHESS_DAILY_PUBLISH makes the next
+Subsequent pushes check the most recent available export against the encrypted
+seed. After a checkpoint replacement, a push with an older export defers the
+whole deployment and leaves the live site unchanged. The build summary records
+the deferral. Run **Validate compact Chess update** on main after pushing the
+rebuilt data and seed together, or wait for the scheduled run. The next
+successful matching Chess export automatically triggers a new deployment.
+Missing or expired exports (seven days), malformed manifests and mismatches
+on manual or Chess-triggered deployments still fail the build.
+Disabling CHESS_DAILY_PUBLISH makes the next
 deployment use the checked-in Chess files again, which may be older.
 
 ## December regression

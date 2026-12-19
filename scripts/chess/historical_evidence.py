@@ -9,14 +9,14 @@ BASE = Path(__file__).resolve().parents[2]/'Chess/pipeline_data'
 AJ = 'Ajedrez Data - OTB.pgn'
 HEAD = re.compile(rb'^\[(\w+) "(.*)"\]\r?$',re.M)
 DATE = re.compile(rb'\[Date "(\d{4})')
-def raw_games():
+def raw_games(before=2000):
     with (BASE/'source'/AJ).open('rb') as f, mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as m:
         pos=m.find(b'[Event "')
         while pos>=0:
             end=m.find(b'\n[Event "',pos+1)
             limit=end if end>=0 else len(m)
             d=DATE.search(m,pos,min(limit,pos+2048))
-            if d and int(d[1])<2000:
+            if d and int(d[1])<before:
                 block=m[pos:limit].replace(b'\r',b'')
                 header,_,moves=block.partition(b'\n\n')
                 h={k.decode():v.decode('utf8','replace') for k,v in HEAD.findall(header)}
@@ -146,3 +146,4 @@ def report(out,rated,found):
     (out/'summary.txt').write_text(str(counts),encoding='utf8')
 
 if __name__=='__main__': main()
+

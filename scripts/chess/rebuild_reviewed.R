@@ -1,4 +1,6 @@
-# One-off production migration of the reviewed November baseline.
+# Offline November rebuild. The leader trial supersedes only the classical pool.
+# options(chess.review.check=TRUE) validates inputs without writing outputs.
+# options(chess.review.stage=TRUE) calculates and checks outputs without installation.
 local({
   source("scripts/chess/historical_audit.R",local=TRUE)
   run <- function(){
@@ -19,19 +21,28 @@ local({
     base <- file.path(normalizePath(getwd(),winslash="/"),"Chess/pipeline_data")
     live <- file.path(base,"Elo")
     archive <- file.path(base,"rebuilds/historical_archive_20261219_141038/games.rds")
-    work <- file.path(base,"rebuilds/reviewed_november_adb6eb51")
+    prior <- file.path(base,"rebuilds/reviewed_november_adb6eb51")
+    review <- file.path(base,"reports/integrity/podium/leaders")
+    classical <- file.path(review,"classical_10201a88d2a.rds")
+    reference <- file.path(review,"candidate_ratings.csv")
+    work <- file.path(base,"rebuilds/reviewed_november_ed7291fc")
+    check <- isTRUE(getOption("chess.review.check",FALSE))
+    stage_only <- isTRUE(getOption("chess.review.stage",FALSE))
     staged <- file.path(work,"outputs")
     policy <- file.path(base,"reference/identity_resolution/active_policy.json")
     identity_policy <- chess_load_identity_policy(base,policy)
-    baseline_work <- file.path(base,"rebuilds",identity_policy$start_rank_baseline_work)
     categories <- c("Blitz","Rapid","Classical","Freestyle")
     histories <- paste0("game_history_",tolower(categories),".csv")
-    inputs <- c(archive,policy,legacy,"scripts/chess/rebuild_reviewed.R",
+    # Reuse the original frozen debut ranks, never ranks inferred from revised ratings.
+    ranks <- setNames(file.path(prior,paste0("top20_debut_baseline_",tolower(categories),".csv")),categories)
+    inputs <- c(archive,classical,reference,policy,legacy,"scripts/chess/rebuild_reviewed.R",
        paste0("scripts/chess/",c("rating_policy","two_pass_helpers","performance_helpers","identity_helpers"),".R"),
-       file.path(baseline_work,"outputs",histories))
+       ranks)
     fingerprint <- function(){
       hashes <- tools::md5sum(inputs)
-      stopifnot(!anyNA(hashes),unname(hashes[1])=="adb6eb51203ca79f6850bdab8b550c7d")
+      stopifnot(!anyNA(hashes),identical(unname(hashes[1:3]),c(
+        "adb6eb51203ca79f6850bdab8b550c7d","ed7291fc14b47ef1d207248b1dc6338a",
+        "3d4d756ae9ca06ba7749165b42dcc831")))
       hashes
     }
     hashes <- fingerprint()
@@ -50,27 +61,40 @@ local({
       stopifnot(system2("powershell.exe",c("-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File","scripts/chess/compact/refresh_reviewed.ps1"))==0L)
     }
     if(file.exists(installed)){
-      finish()
+      if(check || stage_only) message("Reviewed checkpoint already installed. No export requested.") else finish()
       ok <- TRUE
       return(invisible(NULL))
     }
+    stopifnot(identical(readRDS(file.path(prior,"installed.rds")),unname(tools::md5sum(file.path(live,cpfile)))))
     live_hash <- tools::md5sum(file.path(live,c(cpfile,histories,"processed_source_manifest.csv")))
     stopifnot(!anyNA(live_hash))
-    games <- readRDS(archive)
-    setDT(games)
+    other <- as.data.table(readRDS(archive))[Category!="Classical"]
+    revised <- as.data.table(readRDS(classical))
+    stopifnot(nrow(revised)==1215182L,all(revised$Category=="Classical"),
+              !anyNA(revised$ReviewID),!anyDuplicated(revised$ReviewID),
+              !is.unsorted(revised$Date),!anyNA(revised$GameKey),
+              all(revised$White!=revised$Black),max(revised$Date)==as.Date("2026-11-30"))
+    # Preserve the exact same-day order. Several different games share source keys.
+    revised[,ReviewID:=NULL]
+    games <- rbindlist(list(other,revised),use.names=TRUE)
+    rm(other,revised)
+    gc()
     extra <- c("Gonzalez, V. [Gijon 1944]","Gallego, L. [Gijon 1944]","Mampel, M. [Gijon 1944]",
       "Rico, A. [Gijon 1944]","Perez, F. [Madrid 1945]","Sanz, J. [Madrid 1945]","Weber, Robert")
     stopifnot(setequal(setdiff(unique(c(games$White,games$Black)),identity_policy$identities$canonical_name),extra),
        !anyNA(games$Date),max(games$Date)==as.Date("2026-11-30"),
        all(games$WhiteScore+games$BlackScore==1),all(games$WhiteScore %in% c(0,.5,1)),
-       games[Category=="Classical" & Date<as.Date("2000-01-01"),.N]==703432L,
+       games[Category=="Classical" & Date<as.Date("2000-01-01"),.N]==681359L,
        games[Category=="Classical" & Date>=as.Date("1992-01-01") & Date<as.Date("1993-01-01") &
          White %chin% c("Fischer, Robert J","Spassky, Boris V") & Black %chin% c("Fischer, Robert J","Spassky, Boris V"),.N]==30L)
     print(games[,.(Games=.N,First=min(Date),Last=max(Date)),by=Category])
     for(i in seq_along(categories)){
       current <- fread(file.path(live,histories[i]),select=c("Date","GameKey"),encoding="UTF-8")
-      newer <- games[Category==categories[i] & Date>=as.Date("2000-01-01"),GameKey]
-      stopifnot(identical(gsub('""','"',current[Date>=as.Date("2000-01-01"),GameKey],fixed=TRUE),newer))
+      # The historical corrections include 2000-2023. Protect the entire modern
+      # tail and every game in the other three pools.
+      cutoff <- as.Date(if(categories[i]=="Classical") "2024-01-01" else "0001-01-01")
+      newer <- games[Category==categories[i] & Date>=cutoff,GameKey]
+      stopifnot(identical(gsub('""','"',current[Date>=cutoff,GameKey],fixed=TRUE),newer))
     }
     if (any(chess_is_excluded_player(games$White) | chess_is_excluded_player(games$Black))) {
       stop("Prepared data contains excluded players. Run scripts/chess/prepare_player_exclusions.R before recalculating.")
@@ -84,7 +108,7 @@ local({
     }
     categories <- c("Blitz", "Rapid", "Classical", "Freestyle")
     states <- list(); audits <- list()
-    if(isTRUE(getOption("chess.review.check",FALSE))){
+    if(check){
       for(pool in categories){
         sample <- games[Category==pool][1:20]
         trial <- engine_env$run_elo_checkpoint_category(sample,pool,state_cat=NULL,start_map=NULL)
@@ -110,17 +134,8 @@ local({
       players <- unique(c(g$White, g$Black))
       original <- chess_retro_starts(evidence, players)
       window <- chess_retro_starts(evidence[game_date < chess_start_window_end(first_date)], players)
-      baseline_path <- file.path(baseline_work, "outputs", paste0("game_history_", tolower(catg), ".csv"))
-      if (!file.exists(baseline_path)) stop("Frozen original two-pass history is required for top-20 debut selection: ", baseline_path)
-      top20 <- chess_top20_debuts(fread(baseline_path,
-        select = c("Seq", "Date", "White", "Black", "Rw_Before", "Rb_Before", "Rw_After", "Rb_After")))
-      if (!is.null(identity_policy)) {
-        aliases <- setNames(identity_policy$identities$canonical_name,trimws(identity_policy$identities$name))
-        mapped <- unname(aliases[trimws(top20$name)])
-        top20[!is.na(mapped),name:=mapped[!is.na(mapped)]]
-        setorder(top20,debut_rank)
-        top20 <- unique(top20,by='name')
-      }
+      top20 <- fread(ranks[[catg]],encoding="UTF-8")
+      stopifnot(!anyDuplicated(top20$name),all(top20$debut_rank %in% 1:20))
       starts <- chess_targeted_starts(original, window, top20)
       fwrite(top20, file.path(work, paste0("top20_debut_baseline_", tolower(catg), ".csv")))
       cat("Top-20 debut safeguard lowered", sum(starts$audit$safeguard_applied), "of", length(players), "starting estimates; no increases.\n")
@@ -175,17 +190,37 @@ local({
       test <- fread(file.path(staged,histories[i]),select=c("GameKey","Rw_After","Rb_After"),encoding="UTF-8")
       stopifnot(identical(gsub('""','"',test$GameKey,fixed=TRUE),games[Category==categories[i],GameKey]),
                 all(is.finite(test$Rw_After)),all(is.finite(test$Rb_After)))
+      if(categories[i]=="Classical"){
+        fields <- c("Date","White","Black","WhiteScore","Rw_After","Rb_After")
+        expected <- fread(reference,select=fields,encoding="UTF-8")
+        actual <- fread(file.path(staged,histories[i]),select=fields,encoding="UTF-8")
+        stopifnot(nrow(actual)==1215182L,nrow(expected)==nrow(actual),
+          all(actual$Date==expected$Date),identical(actual$White,expected$White),
+          identical(actual$Black,expected$Black),all(actual$WhiteScore==expected$WhiteScore),
+          max(abs(actual$Rw_After-expected$Rw_After))<1e-6,
+          max(abs(actual$Rb_After-expected$Rb_After))<1e-6)
+        cat("All 1,215,182 classical games and both ratings match the reviewed replay.\n")
+        rm(actual,expected)
+      }
     }
     prepared$categories <- states
     prepared$saved_at <- Sys.time()
-    prepared$historical_review <- list(snapshot=basename(dirname(archive)),digest=unname(hashes[1]),counts=games[,.N,by=Category])
+    prepared$historical_review <- list(snapshot=basename(dirname(archive)),digest=unname(hashes[1]),
+      classical_snapshot=basename(classical),classical_digest=unname(hashes[2]),counts=games[,.N,by=Category])
     windows <- as.data.table(prepared$career_windows)
     spans <- rbindlist(list(games[,.(name=White,Date)],games[,.(name=Black,Date)]))[,.(first=min(Date),last=max(Date),games=.N),by=name]
-    windows[spans,on="name",':='(first=i.first,last=i.last,games=i.games)]
-    prepared$career_windows <- windows
+    spans <- spans[!chess_is_nn(name)]
+    spans[,segment:=windows$segment[match(name,windows$name)]]
+    setcolorder(spans,names(windows))
+    prepared$career_windows <- spans
     saveRDS(prepared,file.path(staged,cpfile))
     fwrite(rbindlist(audits),file.path(staged,"retro_start_ratings.csv"))
     stopifnot(identical(hashes,fingerprint()),identical(live_hash,tools::md5sum(names(live_hash))))
+    if(stage_only){
+      cat("Staged and verified. No installation, website export or seed replacement.\n")
+      ok <- TRUE
+      return(invisible(NULL))
+    }
     stopifnot(system2("python",c("-B","scripts/chess/compact/refresh_reviewed.py","backup"))==0L)
     chess_install_rebuild(staged,live,file.path(work,"previous_live_outputs"))
     chess_save_new_rds(unname(tools::md5sum(file.path(live,cpfile))),installed)

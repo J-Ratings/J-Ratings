@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classical ratings · Archive review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2ec;color:#152e35;font:16px/1.45 system-ui}main{max-width:1160px;margin:4vh auto;padding:0 3vw}header,nav,.key{display:flex;gap:20px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #bfcac5;padding-bottom:14px}b{letter-spacing:.11em;font-size:13px}h1{font:clamp(31px,5vw,53px) Georgia;margin:26px 0 16px}small,footer{color:#496266}nav{gap:10px;margin:18px 0}select,input,button{font:inherit;color:inherit;background:white;border:1px solid #bcc8c7;border-radius:6px;padding:8px}input{width:94px}button{cursor:pointer}button:hover{background:#cee6e7}.panel{padding:2%;border:1px solid #ccd7d3;border-radius:12px;background:white}canvas{display:block;width:100%;height:clamp(270px,42vh,490px);touch-action:pan-y}.key{justify-content:center;font-weight:650}.old{color:#994727}.new{color:#006c72}#readout{text-align:center;min-height:32px;font-variant-numeric:tabular-nums}table{width:100%;border-collapse:collapse;margin:22px 0;text-align:right}td,th{padding:10px 5px;border-bottom:1px solid #ced6d2}td:first-child,th:first-child{text-align:left}footer{font-size:14px;margin:18px 0} @media(max-width:650px){table{font-size:13px}.key{font-size:14px}}
+</style>
+<main>
+<header><b>J-RATINGS &nbsp; / &nbsp; CHESS</b><small>Classical archive review &nbsp; • &nbsp; Through 30 November 2026</small></header>
+<h1>How did the ratings change?</h1>
+<nav><select aria-label="Player" id="who"></select><label>From <input type="number" id="lo" min="1794" max="2026"></label><label>To <input type="number" id="hi" min="1794" max="2026"></label><button id="reset">Full career</button></nav>
+<label>Large swings near the top three <select style="max-width:100%;margin-bottom:16px" id="cases"><option value="">Choose a period to inspect</option></select></label>
+<div class="panel">
+<div class="key"><span class="old">—— Original archive</span><span class="new">—— Revised trial</span></div>
+<canvas id="plot" aria-label="Rating over time"></canvas><div id="readout">Point at the chart for the latest rating on each date.</div></div>
+<table><thead><tr><th>Selected period</th><th>Games</th><th>Highest daily close</th><th>Biggest daily fall</th></tr></thead><tbody id="stats"></tbody></table>
+<footer>Each step shows the rating after the last game assigned to that date. A step may combine many games when the source has only a year or month. Some tournament days are estimated from round order. A flat line carries the last rating forward between games. These figures come from a separate trial and include changes to opponents’ ratings. Player list drawn from monthly top tens in the review.</footer></main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id), sel=el('who'), canvas=el('plot'),ctx=canvas.getContext('2d'),lo=el('lo'),hi=el('hi'),colors=['#b45732','#00787e'],stamp=d=>Date.parse(d+'T00:00:00Z');
+for(let n of Object.keys(data))sel.add(new Option(n,n))
+sel.value='Botvinnik, Mikhail URS';
+let lines=[],start,end;
+function full(){
+ lines=data[sel.value].map(z=>z.map(([d,r,g])=>[stamp(d),r,g,d]));
+ lo.value=Math.min(...lines.map(z=>+z[0][3].slice(0,4)));hi.value=Math.max(...lines.map(z=>+z.at(-1)[3].slice(0,4)));draw()
+}
+function draw(cursor){
+ let w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.font='12px system-ui';
+ start=Date.UTC(+lo.value,0,1);end=Date.UTC(+hi.value+1,0,1);
+ let span=end-start;
+ el('stats').replaceChildren();
+ let chosen=lines.map(z=>z.filter(t=>t[0]>=start&&t[0]<end)), values=chosen.flat().map(t=>t[1]);
+ if(!values.length||lo.value<1794||hi.value>2026){el('readout').textContent='Choose years that include games.';return}
+ let previous=lines.map(z=>z.filter(t=>t[0]<start).at(-1));
+ previous.forEach(t=>{if(t)values.push(t[1])});
+ let bottom=Math.floor((Math.min(...values)-9)/25)*25,top=Math.ceil((Math.max(...values)+9)/25)*25;
+ let x=t=>48+(w-68)*(t-start)/span,y=r=>18+(h-52)*(top-r)/(top-bottom);
+ ctx.fillStyle='#476169';ctx.textAlign='right';ctx.lineWidth=1;ctx.strokeStyle='#e0e9e7';
+ for(let i=bottom;i<=top;i+=25*Math.ceil((top-bottom)/200)){ctx.fillText(i,40,y(i)+4);ctx.beginPath();ctx.moveTo(48,y(i));ctx.lineTo(w-20,y(i));ctx.stroke()}
+ ctx.textAlign='center';let years=+hi.value-lo.value+1,step=Math.max(1,Math.ceil(years*58/w));
+ for(let i=+lo.value;i<=+hi.value;i+=step)ctx.fillText(i,x(Date.UTC(i,0,1)),h-10)
+ let t=start+(cursor-48)*span/(w-68),hover=Number.isFinite(t)&&t>=start&&t<end;
+ let msg=hover?[new Date(t).toISOString().slice(0,10)]:[];
+ if(hover){ctx.strokeStyle='#899';ctx.beginPath();ctx.moveTo(cursor,18);ctx.lineTo(cursor,h-34);ctx.stroke()}
+ chosen.forEach((z,j)=>{
+ let last=previous[j],peak,drop=0,dd='',count=0;
+ ctx.strokeStyle=colors[j];ctx.lineWidth=2;ctx.beginPath();
+ if(last&&z.length)ctx.moveTo(48,y(last[1]));
+ for(let v of z){let [time,r,g,d]=v;count+=g;if(!peak||peak[1]<r)peak=v;
+ if(last){ctx.lineTo(x(time),y(last[1]));if(r-last[1]<drop){drop=r-last[1];dd=d}}else ctx.moveTo(x(time),y(r));
+ ctx.lineTo(x(time),y(r));last=v}
+ ctx.stroke();
+ let label=['Original','Revised'][j],row=el('stats').insertRow();
+ for(let v of [label,count,peak?peak[1]+' · '+peak[3]:'—',dd?drop.toFixed(1)+' · '+dd:'—'])row.insertCell().textContent=v;
+ if(hover){let v=lines[j].filter(v=>v[0]<=t).at(-1);msg.push(label+' '+(v?v[1]:'—'))}
+ });
+ el('readout').textContent=hover?msg.join('   ·   '):'Point at the chart for the latest rating on each date.'
+}
+const cases=/*CASES*/;
+cases.forEach(([name,date,delta],i)=>el('cases').add(new Option(name+' | '+date+' | '+delta,i)));
+el('cases').onchange=function(){
+ if(this.value==='')return;
+ const [name,date]=cases[this.value],year=+date.slice(0,4);
+ sel.value=name;full();lo.value=year-1;hi.value=Math.min(2026,year+1);draw()
+};
+sel.onchange=el('reset').onclick=()=>{el('cases').value='';full()};lo.onchange=hi.onchange=()=>draw();window.onresize=()=>draw();canvas.onpointermove=e=>draw(e.offsetX);canvas.onpointerleave=()=>draw();full()
+</script></html>

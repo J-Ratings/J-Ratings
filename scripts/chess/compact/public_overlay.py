@@ -10,6 +10,10 @@ POOLS = ("blitz", "rapid", "classical", "freestyle")
 PUBLIC = re.compile(r"(blitz|rapid|classical|freestyle)/(players|meta|(games|history)/[a-z0-9-]+)\.json")
 
 
+class CheckpointChanged(ValueError):
+    """A previously generated export belongs to another baseline."""
+
+
 def fingerprint(path):
     return sha256(path.read_bytes()).hexdigest()
 
@@ -33,8 +37,10 @@ def stage(seed, run, output, bundle):
 
 def apply(source, data, bundle):
     manifest = json.loads((source/"manifest.json").read_bytes())
+    if not re.fullmatch(r"[0-9a-f]{64}", manifest["seed"]):
+        raise ValueError("Invalid Chess checkpoint fingerprint")
     if manifest["seed"] != fingerprint(bundle):
-        raise ValueError("Checkpoint changed. Run the compact Chess update again.")
+        raise CheckpointChanged("Checkpoint changed. Run the compact Chess update again.")
     files = manifest["files"]
     for key,expected in files.items():
         if not PUBLIC.fullmatch(key) or (source/key).is_symlink() or fingerprint(source/key)!=expected:
@@ -62,8 +68,27 @@ def apply(source, data, bundle):
         shutil.copyfile(source/key, data/key)
 
 
+def apply_hosted(source, data, bundle):
+    try:
+        apply(source, data, bundle)
+    except CheckpointChanged:
+        # A push can replace the seed before the next scheduled export. Never
+        # deploy the checkout alone, since it can be older than the live site.
+        if os.environ.get("GITHUB_EVENT_NAME") != "push":
+            raise
+        message = ("The latest Chess export uses a different checkpoint. "
+                   "The live site is unchanged. Run **Validate compact Chess update** "
+                   "on main or wait for the next scheduled update. A successful "
+                   "matching export will trigger a new deployment for all sports.")
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as output:
+            print("deferred=true", file=output)
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as summary:
+            print("### Site deployment deferred\n\n" + message, file=summary)
+        print("::notice title=Site deployment deferred::" + message)
+
+
 if __name__=="__main__":
     if os.environ.get("GITHUB_ACTIONS")!="true" or os.environ.get("GITHUB_REF")!="refs/heads/main":
         raise SystemExit("Apply only in the hosted main Pages build")
-    apply(Path(os.environ["RUNNER_TEMP"])/"chess-public",Path("Chess/data"),
-          Path(__file__).with_name("chess-seed.enc"))
+    apply_hosted(Path(os.environ["RUNNER_TEMP"])/"chess-public",Path("Chess/data"),
+                 Path(__file__).with_name("chess-seed.enc"))
